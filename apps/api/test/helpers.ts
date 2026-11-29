@@ -14,7 +14,7 @@ const TEST_DB = process.env.TEST_DATABASE_URL ?? "postgres://maestranze:maestran
 
 export const WEB = "http://localhost:3000";
 
-export async function setupApp(extra: { concierge?: import("../src/concierge/service").ConciergeModel } = {}) {
+export async function setupApp(extra: { concierge?: import("../src/concierge/service").ConciergeModel; coach?: import("../src/atelier/measure").MeasureCoach } = {}) {
   const config: Config = {
     NODE_ENV: "test",
     PORT: 0,
@@ -39,7 +39,7 @@ export async function setupApp(extra: { concierge?: import("../src/concierge/ser
   const clock = { offsetMs: 0 };
   const payments = new SandboxPaymentProvider();
   const translator = new FakeTranslator();
-  const app = await buildApp({ db, config, notifier, payments, translator, concierge: extra.concierge, now: () => new Date(Date.now() + clock.offsetMs) });
+  const app = await buildApp({ db, config, notifier, payments, translator, concierge: extra.concierge, coach: extra.coach, now: () => new Date(Date.now() + clock.offsetMs) });
   return { app, notifier, clock, pool, payments, translator, close: async () => (await app.close(), await pool.end()) };
 }
 

@@ -8,6 +8,7 @@ import { Field } from "@/components/auth-shell";
 import { PhaseBadge } from "@/components/atelier-bits";
 import { AppointmentsPanel, BriefPanel, Conversation, PaymentsPanel, ProposalPanel, Steps } from "@/components/atelier-room";
 import { VideoCall } from "@/components/video-call";
+import { MeasureSession } from "@/components/measure-session";
 import { Footer, Header } from "@/components/header";
 import { PaymentAuthorization, type Authorization } from "@/components/payment-authorization";
 import { api, ApiFailure, errorMessage } from "@/lib/api";
@@ -29,6 +30,7 @@ export default function AtelierRoom() {
   const [error, setError] = useState<string | null>(null);
   const [callSession, setCallSession] = useState<CallSession | null>(null);
   const [incoming, setIncoming] = useState<CallView | null>(null);
+  const [measuring, setMeasuring] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -292,7 +294,7 @@ export default function AtelierRoom() {
                   <ProposalPanel c={c} onChange={setC} onAccept={accept} />
                   <AppointmentsPanel c={c} onChange={setC} onCall={startCall} />
                   <PaymentsPanel c={c} />
-                  <BriefPanel c={c} />
+                  <BriefPanel c={c} onMeasure={() => setMeasuring(true)} />
                   {onlySecondary && actions}
                   {!hasActions && !onlySecondary && error && <p className="notice error">{error}</p>}
                 </>
@@ -315,6 +317,14 @@ export default function AtelierRoom() {
             </button>
           </div>
         </div>
+      )}
+      {measuring && (
+        <MeasureSession
+          commission={c.id}
+          discipline={c.maison.discipline}
+          onClose={() => setMeasuring(false)}
+          onSaved={(v) => setC(v)}
+        />
       )}
       {callSession && (
         <VideoCall

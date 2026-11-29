@@ -18,6 +18,16 @@ export interface ConciergeMaisonCard {
   tagline: I18nText;
   coverImage: string | null;
   acceptsCommissions: boolean;
+  assistantName: string | null;
+}
+
+/** Prodotto mostrato dall'assistente di bottega. */
+export interface ConciergeProductCard {
+  slug: string;
+  name: I18nText;
+  priceCents: number;
+  image: string | null;
+  madeToOrder: boolean;
 }
 
 /** Bozza di brief su misura preparata dal Concierge: il cliente la rivede e la invia lui. */
@@ -33,6 +43,7 @@ export type ConciergeItem =
   | { kind: "guest"; text: string }
   | { kind: "concierge"; text: string }
   | { kind: "maisons"; maisons: ConciergeMaisonCard[] }
+  | { kind: "products"; maison: { slug: string; name: string }; products: ConciergeProductCard[] }
   | { kind: "draft"; draft: ConciergeDraft };
 
 /** Eventi trasmessi riga per riga (NDJSON) mentre il Concierge risponde. */

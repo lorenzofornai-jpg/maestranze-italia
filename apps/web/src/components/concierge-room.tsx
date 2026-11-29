@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { pick, type ConciergeEvent, type ConciergeItem } from "@maestranze/shared";
+import { formatEuro, pick, type ConciergeItem } from "@maestranze/shared";
 import { useLocale, useT } from "@/lib/i18n-client";
 import { ConciergeFigure, ConciergeSigil } from "@/components/concierge-emblem";
 import { activeConciergeSession, conciergeArrive, conciergeLeave } from "@/lib/concierge-presence";
+import { useConversationStream } from "@/lib/conversation-stream";
 
 
 /** Testo del Concierge: paragrafi, e il grassetto con **…** se lo usa. */
@@ -26,9 +27,12 @@ export function Prose({ text }: { text: string }) {
   );
 }
 
-type Guest = { role: "BUYER" | "MAKER" } | null | undefined;
+export type Guest = { role: "BUYER" | "MAKER" } | null | undefined;
 
-function Item({ item, sessionId, guest }: { item: ConciergeItem; sessionId: string | null; guest: Guest }) {
+/** Chi risponde: il Concierge, o l'assistente di una bottega con il suo nome e il suo ritratto. */
+export type Speaker = { name: string; figure: (mood: "idle" | "writing") => ReactNode };
+
+export function Item({ item, sessionId, guest, speaker }: { item: ConciergeItem; sessionId: string | null; guest: Guest; speaker?: Speaker }) {
   const t = useT();
   const locale = useLocale();
   if (item.kind === "guest")
@@ -42,8 +46,8 @@ function Item({ item, sessionId, guest }: { item: ConciergeItem; sessionId: stri
     return (
       <li className="cg-line">
         <span className="cg-who">
-          <ConciergeFigure size={24} />
-          {t("cg.name")}
+          {speaker ? speaker.figure("idle") : <ConciergeFigure size={24} />}
+          {speaker?.name ?? t("cg.name")}
         </span>
         <div className="cg-prose" dir="auto">
           <Prose text={item.text} />
@@ -65,9 +69,25 @@ function Item({ item, sessionId, guest }: { item: ConciergeItem; sessionId: stri
               </span>
               <span className="cg-card-name">{m.name}</span>
               <span className="cg-card-tag">{pick(m.tagline, locale)}</span>
+              {m.assistantName && <span className="cg-card-host">{t("cg.card.host", { name: m.assistantName })}</span>}
               <span className="cg-card-visit">
                 {t("cg.visit")} <span className="arrow" />
               </span>
+            </span>
+          </Link>
+        ))}
+      </li>
+    );
+  if (item.kind === "products")
+    return (
+      <li className="cg-products">
+        {item.products.map((p) => (
+          <Link key={p.slug} href={`/${locale}/maison/${item.maison.slug}#collezione`} className="cg-product">
+            <span className="cg-product-image">{p.image && <img src={`/api${p.image}`} alt="" loading="lazy" />}</span>
+            <span className="cg-product-name">{pick(p.name, locale)}</span>
+            <span className="cg-product-price">
+              {formatEuro(p.priceCents, locale)}
+              {p.madeToOrder && <em> · {t("maison.made_to_order")}</em>}
             </span>
           </Link>
         ))}
@@ -145,12 +165,14 @@ export function ConciergeRoom({ compact = false, onClose }: { compact?: boolean;
   const t = useT();
   const locale = useLocale();
   const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [items, setItems] = useState<ConciergeItem[]>([]);
-  const [live, setLive] = useState<string>("");
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [text, setText] = useState("");
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const conv = useConversationStream({
+    endpoint: "/api/v1/concierge",
+    locale,
+    onSession: (id) => conciergeArrive(id),
+    messages: { failed: t("cg.failed"), tooLong: t("cg.too_long"), unavailable: t("cg.unavailable") },
+  });
+  const { items, setItems, live, busy, notice, setNotice, sessionId, setSessionId } = conv;
   const [hour, setHour] = useState<number | null>(null);
   const [called, setCalled] = useState(false);
   // Chi è l'ospite: serve al biglietto della bozza (accedere prima di inviarla).
@@ -192,67 +214,10 @@ export function ConciergeRoom({ compact = false, onClose }: { compact?: boolean;
   }, [items.length, live]);
 
   const send = async (raw: string) => {
-    const message = raw.trim();
-    if (!message || busy) return;
-    setBusy(true);
-    setNotice(null);
+    if (!raw.trim() || busy) return;
     setText("");
-    setItems((list) => [...list, { kind: "guest", text: message }]);
-    let buffer = "";
-    const flush = () => {
-      const said = buffer.trim();
-      buffer = "";
-      setLive("");
-      if (said) setItems((list) => [...list, { kind: "concierge", text: said }]);
-    };
-    try {
-      const res = await fetch("/api/v1/concierge", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ text: message, sessionId, locale }),
-      });
-      if (!res.ok || !res.body) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.code ?? "generic");
-      }
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let pending = "";
-      let finished = false;
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        pending += decoder.decode(value, { stream: true });
-        const lines = pending.split("\n");
-        pending = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const e = JSON.parse(line) as ConciergeEvent;
-          if (e.type === "session") {
-            setSessionId(e.sessionId);
-            conciergeArrive(e.sessionId);
-          } else if (e.type === "text") {
-            buffer += e.delta;
-            setLive(buffer);
-          } else if (e.type === "item") {
-            flush();
-            setItems((list) => [...list, e.item]);
-          } else if (e.type === "error") {
-            throw new Error(e.code);
-          } else if (e.type === "done") finished = true;
-        }
-      }
-      flush();
-      if (!finished) setNotice(t("cg.failed"));
-    } catch (err) {
-      flush();
-      const code = (err as Error).message;
-      setNotice(code === "CONCIERGE_LONG_CONVERSATION" ? t("cg.too_long") : code === "CONCIERGE_UNAVAILABLE" ? t("cg.unavailable") : t("cg.failed"));
-    } finally {
-      setBusy(false);
-      input.current?.focus();
-    }
+    await conv.send(raw);
+    input.current?.focus();
   };
 
   const restart = () => {

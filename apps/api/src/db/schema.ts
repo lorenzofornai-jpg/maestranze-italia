@@ -262,6 +262,8 @@ export const maisons = pgTable(
     commissionBps: integer("commission_bps").notNull().default(1000),
     /** Accetta commissioni su misura nell'Atelier. */
     acceptsCommissions: boolean("accepts_commissions").notNull().default(false),
+    /** Nome proprio dell'assistente di bottega (LLM) che accoglie i clienti. */
+    assistantName: text("assistant_name"),
     status: maisonStatus("status").notNull().default("DRAFT"),
     /** Calcolato dal servizio di ricerca su profilo, territorio e collezione. */
     searchVector: tsvector("search_vector"),
@@ -601,6 +603,8 @@ export const conciergeSessions = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     accountId: uuid("account_id").references(() => accounts.id, { onDelete: "set null" }),
+    /** Conversazione con l'assistente di una bottega; null = il Concierge del portale. */
+    maisonId: uuid("maison_id").references(() => maisons.id, { onDelete: "cascade" }),
     locale: text("locale").notNull().default("it"),
     /** Storia completa per il modello (blocchi restituiti dall'API, invariati). */
     history: jsonb("history").$type<unknown[]>().notNull().default([]),

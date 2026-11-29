@@ -260,7 +260,8 @@ export type CommissionAction =
   | "CONFIRM_DELIVERY"
   | "DISPUTE"
   | "CALL"
-  | "SCHEDULE";
+  | "SCHEDULE"
+  | "TAKE_MEASUREMENTS";
 
 export type CommissionEvent =
   | "REQUESTED"
@@ -283,7 +284,8 @@ export type CommissionEvent =
   | "CALL_MISSED"
   | "APPOINTMENT_PROPOSED"
   | "APPOINTMENT_ACCEPTED"
-  | "APPOINTMENT_DECLINED";
+  | "APPOINTMENT_DECLINED"
+  | "MEASUREMENTS_TAKEN";
 
 export interface CommissionMessageView {
   id: string;
@@ -330,7 +332,7 @@ export interface CommissionView {
   viewerLanguage: string;
   /** Lingua del cliente e lingua della Maison. */
   languages: { buyer: string; maker: string };
-  maison: { id: string; slug: string; name: string; city: string; region: string };
+  maison: { id: string; slug: string; name: string; city: string; region: string; discipline: string; assistantName: string | null };
   buyer: { displayName: string; country: string };
   brief: TailoringBrief & { descriptionShown: string; descriptionOriginal: string | null };
   /** Visibili solo al cliente e alla Maison. */
@@ -415,3 +417,68 @@ export interface AppointmentView {
   /** Fuso orario dell'altra parte, se noto. */
   otherTimeZone: string | null;
 }
+
+// --- La presa delle misure guidata dall'assistente di bottega -----------------------------------
+
+/** Testi della guida alle misure; per le altre lingue li traduce il portale. */
+export const MEASURE_GUIDE: Record<"it" | "en", { steps: Record<MeasurementKey, { title: string; how: string }>; phrases: Record<string, string> }> = {
+  it: {
+    steps: {
+      heightCm: { title: "Altezza", how: "Si metta senza scarpe, con la schiena contro il muro. Chi La aiuta segni il punto sopra la testa e misuri dal pavimento." },
+      weightKg: { title: "Peso", how: "Mi dica il Suo peso, anche indicativo." },
+      chestCm: { title: "Torace", how: "Passi il metro sotto le ascelle, nel punto più ampio del torace, parallelo al pavimento. Respiri normalmente." },
+      waistCm: { title: "Vita", how: "Il metro all'altezza dell'ombelico, senza stringere: deve poter passare un dito." },
+      hipsCm: { title: "Fianchi", how: "Piedi uniti, il metro nel punto più ampio dei fianchi, parallelo al pavimento." },
+      neckCm: { title: "Collo", how: "Alla base del collo, dove appoggia il colletto della camicia, lasciando un dito tra metro e pelle." },
+      shoulderCm: { title: "Spalle", how: "Dalla punta di una spalla all'altra, passando dietro, alla base del collo. Qui serve chi La aiuta." },
+      sleeveCm: { title: "Manica", how: "Dalla punta della spalla fino al polso, con il braccio appena piegato lungo il fianco." },
+      backLengthCm: { title: "Lunghezza della giacca", how: "Dalla vertebra che sporge alla base del collo fin dove desidera che arrivi la giacca." },
+      inseamCm: { title: "Interno gamba", how: "Senza scarpe, dall'inforcatura fino al pavimento, lungo l'interno della gamba." },
+    },
+    phrases: {
+      intro: "Prendiamo insieme le misure. Le servono un metro da sarta e, se può, qualcuno che La aiuti. Si metta a due passi dalla videocamera, in piedi, con abiti leggeri.",
+      ask: "Quando è pronto, mi dica il numero che legge sul metro.",
+      heard: "{n} {unit}. Lo registro.",
+      odd: "Mi sembra un valore insolito. Può ricontrollare e ripetermelo?",
+      fit: "Ultima cosa: come preferisce che il capo vesta? Asciutto, classico o morbido?",
+      done: "Ho registrato le misure. Il maestro le vedrà nell'Atelier e le verificherà con Lei alla prima prova.",
+    },
+  },
+  en: {
+    steps: {
+      heightCm: { title: "Height", how: "Without shoes, back against a wall. Your helper marks the top of your head and measures from the floor." },
+      weightKg: { title: "Weight", how: "Tell me your weight, even approximately." },
+      chestCm: { title: "Chest", how: "Pass the tape under your arms, around the fullest part of the chest, parallel to the floor. Breathe normally." },
+      waistCm: { title: "Waist", how: "The tape at navel height, not tight: a finger should slip under it." },
+      hipsCm: { title: "Hips", how: "Feet together, the tape around the fullest part of the hips, parallel to the floor." },
+      neckCm: { title: "Neck", how: "At the base of the neck, where a shirt collar sits, leaving a finger between tape and skin." },
+      shoulderCm: { title: "Shoulders", how: "From one shoulder point to the other, across the back at the base of the neck. Your helper is needed here." },
+      sleeveCm: { title: "Sleeve", how: "From the shoulder point down to the wrist, arm slightly bent at your side." },
+      backLengthCm: { title: "Jacket length", how: "From the prominent vertebra at the base of the neck to where you want the jacket to end." },
+      inseamCm: { title: "Inside leg", how: "Without shoes, from the crotch to the floor, along the inside of the leg." },
+    },
+    phrases: {
+      intro: "Let us take your measurements together. You need a tailor's tape and, if possible, someone to help. Stand two steps from the camera, in light clothes.",
+      ask: "When you are ready, tell me the number you read on the tape.",
+      heard: "{n} {unit}. Noted.",
+      odd: "That seems an unusual value. Could you check and tell me again?",
+      fit: "One last thing: how would you like the garment to fit? Slim, classic or relaxed?",
+      done: "I have recorded your measurements. The master will see them in the Atelier and check them with you at the first fitting.",
+    },
+  },
+};
+
+export interface MeasureGuide {
+  assistantName: string | null;
+  language: string;
+  steps: { key: MeasurementKey; title: string; how: string; min: number; max: number; unit: "cm" | "kg" }[];
+  phrases: Record<string, string>;
+  /** Il controllo della posizione dalla videocamera è disponibile. */
+  coach: boolean;
+}
+
+export const measurementsSaveSchema = z.object({
+  measurements: measurementsSchema,
+  /** Consenso esplicito: misure del corpo visibili solo alla Maison, per questa commissione. */
+  consent: z.literal(true, { error: "measure.consent_required" }),
+});

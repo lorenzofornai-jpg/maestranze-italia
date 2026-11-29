@@ -10,6 +10,7 @@ import { AtelierService } from "./atelier/service";
 import { DiskMediaStore, MAX_IMAGE_BYTES, PrivateFiles, type MediaStore } from "./lib/media";
 import { LlmTranslator, NoTranslator, type Translator } from "./lib/translate";
 import { CallService } from "./atelier/calls";
+import { LlmMeasureCoach, MeasureService, NoMeasureCoach, type MeasureCoach } from "./atelier/measure";
 import { ConciergeService, LlmConciergeModel, NoConciergeModel, summarizeCommission, type ConciergeModel } from "./concierge/service";
 import { atelierRoutes, callRoutes } from "./routes/atelier";
 import { catalogRoutes } from "./routes/catalog";
@@ -49,6 +50,7 @@ export async function buildApp(opts: {
   payments?: PaymentProvider;
   translator?: Translator;
   concierge?: ConciergeModel;
+  coach?: MeasureCoach;
 }) {
   const { config } = opts;
   const app = Fastify({ logger: opts.logger ?? process.env.DEBUG_API === "1", trustProxy: true, bodyLimit: 64 * 1024 });
@@ -177,11 +179,12 @@ export async function buildApp(opts: {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) throw Errors.notFound();
     return concierge.draft(req.params.id, req.params.draft, req.auth?.account);
   });
-  /** Risposta trasmessa riga per riga (NDJSON): il testo compare mentre il Concierge lo scrive. */
-  app.post("/v1/concierge", { ...conciergeLimit, preHandler: optionalSession }, async (req, reply) => {
+  /** Risposta trasmessa riga per riga (NDJSON): il testo compare mentre il Concierge (o l'assistente) lo scrive. */
+  const converse = async (req: FastifyRequest, reply: FastifyReply, maisonSlug?: string) => {
     const b = body(req);
     if (!concierge.enabled) throw new ApiError(503, "CONCIERGE_UNAVAILABLE");
     if (typeof b.text !== "string" || !b.text.trim()) throw Errors.validation({ text: "concierge.empty" });
+    if (maisonSlug) await catalog.publicMaison(maisonSlug);
     reply.hijack();
     reply.raw.writeHead(200, {
       "content-type": "application/x-ndjson; charset=utf-8",
@@ -190,13 +193,35 @@ export async function buildApp(opts: {
     });
     const write = (e: unknown) => reply.raw.write(`${JSON.stringify(e)}\n`);
     try {
-      await concierge.converse(b, req.auth?.account, write);
+      await concierge.converse(b, req.auth?.account, write, maisonSlug);
     } catch (err) {
       write({ type: "error", code: err instanceof ApiError ? err.code : "CONCIERGE_UNAVAILABLE" });
       if (!(err instanceof ApiError)) app.log.error(err);
     }
     reply.raw.end();
-  });
+  };
+  app.post("/v1/concierge", { ...conciergeLimit, preHandler: optionalSession }, async (req, reply) => converse(req, reply));
+  // L'assistente di bottega di una Maison
+  app.post<{ Params: { slug: string } }>("/v1/maisons/:slug/assistant", { ...conciergeLimit, preHandler: optionalSession }, async (req, reply) =>
+    converse(req, reply, req.params.slug),
+  );
+
+  // --- Le misure, guidate dall'assistente di bottega ---------------------------------------------
+  const coach = opts.coach ?? (process.env.ANTHROPIC_API_KEY && config.AI_SEARCH !== "off" ? new LlmMeasureCoach() : new NoMeasureCoach());
+  const measure = new MeasureService(opts.db, atelier, translator, coach, opts.now);
+  const cid = (id: string) => {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw Errors.notFound();
+    return id;
+  };
+  app.get<{ Params: { id: string } }>("/v1/commissions/:id/measuring", { preHandler: requireSession }, async (req) => measure.guide(req.auth!.account, cid(req.params.id)));
+  app.post<{ Params: { id: string } }>(
+    "/v1/commissions/:id/measuring/check",
+    { bodyLimit: 600 * 1024, config: { rateLimit: { max: config.NODE_ENV === "test" ? 10_000 : 30, timeWindow: "1 minute" } }, preHandler: requireSession },
+    async (req) => measure.check(req.auth!.account, cid(req.params.id), req.body),
+  );
+  app.post<{ Params: { id: string } }>("/v1/commissions/:id/measurements", { preHandler: requireSession }, async (req) =>
+    measure.save(req.auth!.account, cid(req.params.id), req.body),
+  );
   app.post<{ Params: { id: string } }>("/v1/commissions/:id/summary", { ...conciergeLimit, preHandler: requireSession }, async (req) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) throw Errors.notFound();
     return summarizeCommission(conciergeModel, atelier, req.auth!.account, req.params.id);

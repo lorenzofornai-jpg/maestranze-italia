@@ -5,6 +5,7 @@ import { formatEuro, pick, type PublicMaison } from "@maestranze/shared";
 import { Footer, Header } from "@/components/header";
 import { Reveal } from "@/components/reveal";
 import { AddToOrder } from "@/components/add-to-order";
+import { AssistantFigure } from "@/components/concierge-emblem";
 import { isLocale, translate } from "@/lib/i18n";
 import { mediaUrl, serverApi } from "@/lib/server-api";
 
@@ -109,6 +110,24 @@ export default async function MaisonPage({ params }: { params: Params }) {
           </section>
         )}
 
+        <section className="maison-bottega">
+          <div className="wrap">
+            <Reveal className="maison-bottega-inner">
+              <span className="maison-bottega-portrait">
+                <AssistantFigure discipline={m.discipline} size={126} />
+              </span>
+              <div className="maison-bottega-copy">
+                <span className="eyebrow">{t("bt.section.eyebrow")}</span>
+                <h2 className="display h3">{t("bt.section.title", { name: m.assistantName ?? t("bt.assistant") })}</h2>
+                <p className="lead">{t(m.discipline === "TAILORING" ? "bt.section.body.tailor" : "bt.section.body", { name: m.assistantName ?? t("bt.assistant") })}</p>
+                <Link href={`/${locale}/maison/${m.slug}/bottega`} className="btn">
+                  {t("bt.section.cta")} <span className="arrow" />
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
         {m.acceptsCommissions && (
           <section className="maison-bespoke">
             <div className="wrap">
@@ -125,7 +144,7 @@ export default async function MaisonPage({ params }: { params: Params }) {
         )}
 
         {/* La collezione */}
-        <section className="maison-collection">
+        <section className="maison-collection" id="collezione">
           <div className="wrap">
             <Reveal className="section-head">
               <span className="eyebrow">{t("maison.collection")}</span>

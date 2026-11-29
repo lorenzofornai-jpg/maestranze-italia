@@ -81,6 +81,7 @@ export function toPublicMaison(m: Maison): PublicMaison {
     leadTimeDays: m.leadTimeDays,
     coverImage: m.coverImage,
     acceptsCommissions: m.acceptsCommissions && m.discipline === "TAILORING",
+    assistantName: m.assistantName ?? null,
   };
 }
 
@@ -153,6 +154,7 @@ export class CatalogService {
       b2bMinOrderCents: data.b2bMinOrderCents ?? null,
       leadTimeDays: data.leadTimeDays ?? null,
       acceptsCommissions: data.discipline === "TAILORING" && (data.acceptsCommissions ?? existing?.acceptsCommissions ?? false),
+      assistantName: data.assistantName === undefined ? (existing?.assistantName ?? null) : data.assistantName || null,
       updatedAt: this.now(),
     };
     if (existing) {

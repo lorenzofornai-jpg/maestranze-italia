@@ -6,7 +6,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { regionOf, slugify, type I18nText } from "@maestranze/shared";
 import { loadConfig } from "../config";
 import { createDb } from "../db/client";
@@ -281,6 +281,20 @@ async function main() {
   }
   // L'Atelier: la sartoria dimostrativa accetta commissioni su misura (anche su database già popolati).
   await db.update(maisons).set({ acceptsCommissions: true }).where(eq(maisons.slug, "sartoria-partenopea"));
+  // Gli assistenti di bottega, ciascuno con il suo nome (solo dove la Maison non ne ha già scelto uno).
+  const assistants: Record<string, string> = {
+    "caseificio-irpino": "Assunta",
+    "podere-crete-bianche": "Ilaria",
+    "sartoria-partenopea": "Gennaro",
+    "selleria-cortinese": "Matteo",
+    "antica-fornace-derutese": "Chiara",
+    "frantoio-murgia-antica": "Vito",
+    "distilleria-val-di-torre": "Pietro",
+    "lanificio-valle-del-cervo": "Elena",
+  };
+  for (const [slug, name] of Object.entries(assistants)) {
+    await db.update(maisons).set({ assistantName: name }).where(and(eq(maisons.slug, slug), isNull(maisons.assistantName)));
+  }
   await new SearchService(db).reindexAll();
   console.log(`\nAccount dimostrativi — password ${PASSWORD}\n  staff@maestranze.it (staff)\n  chef@osteria.it (ristorante)`);
   await pool.end();

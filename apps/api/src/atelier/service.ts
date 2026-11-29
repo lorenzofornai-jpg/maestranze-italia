@@ -768,6 +768,8 @@ export class AtelierService {
     const closed = c.status === "DECLINED" || c.status === "EXPIRED" || c.status === "WITHDRAWN";
     if (!closed) actions.push("MESSAGE", "CALL", "SCHEDULE");
     if (party === "BUYER") {
+      // Le misure si prendono con l'assistente di bottega finché il capo non è spedito.
+      if (!closed && !["SHIPPED", "COMPLETED", "REFUNDED", "DISPUTED"].includes(phase)) actions.push("TAKE_MEASUREMENTS");
       if (phase === "PROPOSED") actions.push("ACCEPT_PROPOSAL", "REQUEST_CHANGES");
       if (phase === "DEPOSIT_DUE") actions.push("PAY_DEPOSIT");
       if (OPEN.includes(c.status) || c.status === "AGREED") actions.push("WITHDRAW");
@@ -790,7 +792,7 @@ export class AtelierService {
       viewer: party,
       viewerLanguage: lang,
       languages: { buyer: c.language, maker: maker.locale },
-      maison: { id: maison.id, slug: maison.slug, name: maison.name, city: maison.city, region: maison.region },
+      maison: { id: maison.id, slug: maison.slug, name: maison.name, city: maison.city, region: maison.region, discipline: maison.discipline, assistantName: maison.assistantName ?? null },
       buyer: { displayName: displayName(buyer), country: brief.country },
       brief: { ...brief, descriptionShown: b.text, descriptionOriginal: b.original },
       measurements: (c.measurements as Measurements | null) ?? null,

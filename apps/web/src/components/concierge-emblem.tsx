@@ -109,3 +109,76 @@ export function ConciergeSigil({ present, writing = false, size = 54 }: { presen
     </span>
   );
 }
+
+/**
+ * L'assistente di bottega: ritratto a linee d'ottone. Per la sartoria porta gli occhiali, il gilet e il
+ * metro da sarta al collo, con un capo in mano; per le altre arti il grembiule di bottega.
+ * «mood»: idle (respira), writing (annuisce), measuring (srotola il metro), arrive (piccolo inchino).
+ */
+export function AssistantFigure({
+  discipline,
+  mood = "idle",
+  size = 64,
+}: {
+  discipline: string;
+  mood?: "idle" | "writing" | "measuring" | "arrive";
+  size?: number;
+}) {
+  const tailor = discipline === "TAILORING";
+  return (
+    <span className={`cg-figure as-figure ${tailor ? "tailor" : "artisan"} ${mood}`} style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <g className="body">
+          {/* spalle */}
+          <path d="M11 61c1.3-11 8.6-17.6 21-18.6 12.4 1 19.7 7.6 21 18.6" />
+          {tailor ? (
+            <>
+              {/* colletto della camicia e gilet con i bottoni */}
+              <path d="M28.6 39.5l3.4 3.2 3.4-3.2" />
+              <path className="detail" d="M29.2 44.5l2.8 6 2.8-6" />
+              <circle className="fill" cx="32" cy="54.6" r="0.85" />
+              <circle className="fill" cx="32" cy="58.2" r="0.85" />
+              {/* il metro al collo: un nastro per lato, con le tacche */}
+              <g className="tape">
+                <path d="M27.4 39.6C25.9 46 25 53 24.6 61.5M30 40.2C28.6 46.6 27.7 53.2 27.3 61.5" />
+                <path className="ticks" d="M26.1 45.2h2.4M25.7 49.2h2.4M25.3 53.2h2.4M25 57.2h2.4" />
+                <path d="M34 40.2c1.5 4 2.5 8 2.9 12.4M36.6 39.6c1.7 4.1 2.8 8.3 3.1 12.6" />
+                <path className="ticks" d="M35.3 45.2l2.4-.5M36.2 49.2l2.4-.4" />
+              </g>
+              {/* la mano che tiene il capo del metro */}
+              <ellipse className="hand" cx="38.4" cy="54.4" rx="2.7" ry="2.2" />
+              <path className="arm" d="M45.5 61.6c-1.7-2.8-3.3-4.6-4.9-5.6" />
+              {/* il metro srotolato, quando misura */}
+              <g className="unroll">
+                <path d="M36 53.2H11M36 55.6H11" />
+                <path className="ticks" d="M32 53.2v2.4M28 53.2v2.4M24 53.2v2.4M20 53.2v2.4M16 53.2v2.4" />
+              </g>
+            </>
+          ) : (
+            <>
+              {/* il grembiule di bottega */}
+              <path d="M28.6 39.5l3.4 3.2 3.4-3.2" />
+              <path d="M26.5 46.5h11v14.5" />
+              <path d="M26.5 46.5V61" />
+              <path d="M26.5 46.5c-.8-2.6-.2-5 1.4-6.6M37.5 46.5c.8-2.6.2-5-1.4-6.6" />
+              <path className="detail" d="M29.5 53h5" />
+            </>
+          )}
+          <g className="head">
+            <path d="M28.6 33.5v5M35.4 33.5v5" />
+            <path d="M24.3 21.8c0 7 3.5 12.3 7.7 12.3s7.7-5.3 7.7-12.3" />
+            {/* capelli */}
+            <path d="M24.3 21.8c-.6-6.6 3.1-11.2 7.7-11.2 4.7 0 8.4 4.5 7.7 11.2-.9-2.6-2.7-4.6-5-5.3-1.6 1.2-4.4 1.7-6.8 1-1.6.8-2.9 2.3-3.6 4.3" />
+            {tailor && (
+              <g className="glasses">
+                <circle cx="29" cy="23.4" r="2.2" />
+                <circle cx="35" cy="23.4" r="2.2" />
+                <path d="M31.2 23.2h1.6" />
+              </g>
+            )}
+          </g>
+        </g>
+      </svg>
+    </span>
+  );
+}

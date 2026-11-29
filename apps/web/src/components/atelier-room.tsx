@@ -281,7 +281,7 @@ export function Conversation({ c, onChange, onCall }: { c: CommissionView; onCha
 
 // --- Brief e misure --------------------------------------------------------------------------------
 
-export function BriefPanel({ c }: { c: CommissionView }) {
+export function BriefPanel({ c, onMeasure }: { c: CommissionView; onMeasure?: () => void }) {
   const t = useT();
   const locale = useLocale();
   const b = c.brief;
@@ -339,8 +339,14 @@ export function BriefPanel({ c }: { c: CommissionView }) {
         </>
       ) : (
         <p className="small italic" style={{ margin: 0 }}>
-          {t("at.measures.none")}
+          {t(c.viewer === "BUYER" ? "at.measures.none.buyer" : "at.measures.none", { name: c.maison.assistantName ?? t("bt.assistant") })}
         </p>
+      )}
+      {onMeasure && c.actions.includes("TAKE_MEASUREMENTS") && (
+        <button type="button" className={measured.length ? "link" : "btn block ms-cta"} style={{ alignSelf: measured.length ? "flex-start" : undefined }} onClick={onMeasure}>
+          {measured.length ? t("at.measures.retake", { name: c.maison.assistantName ?? t("bt.assistant") }) : t("at.measures.take", { name: c.maison.assistantName ?? t("bt.assistant") })}
+          {!measured.length && <span className="arrow" />}
+        </button>
       )}
     </div>
   );

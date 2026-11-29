@@ -78,6 +78,8 @@ export const maisonSchema = z.object({
   leadTimeDays: z.coerce.number().int().min(0).max(365).optional().nullable(),
   /** Accetta commissioni su misura nell'Atelier (per ora solo sartoria). */
   acceptsCommissions: z.boolean().optional(),
+  /** Nome proprio dell'assistente di bottega. */
+  assistantName: z.string().trim().max(40).optional().nullable(),
 });
 export type MaisonInput = z.input<typeof maisonSchema>;
 
@@ -137,6 +139,8 @@ export interface PublicMaison {
   coverImage: string | null;
   /** Si può richiedere una commissione su misura (Atelier). */
   acceptsCommissions: boolean;
+  /** Nome dell'assistente di bottega che accoglie i clienti (null = senza nome proprio). */
+  assistantName: string | null;
   productCount?: number;
   products?: PublicProduct[];
 }

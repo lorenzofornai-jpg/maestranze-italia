@@ -77,6 +77,7 @@ export default function MaisonEditor() {
     minOrder: "",
     leadTime: "",
     acceptsCommissions: false,
+    assistantName: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -103,6 +104,7 @@ export default function MaisonEditor() {
           minOrder: fromCents(m.b2bMinOrderCents),
           leadTime: m.leadTimeDays ? String(m.leadTimeDays) : "",
           acceptsCommissions: m.acceptsCommissions,
+          assistantName: m.assistantName ?? "",
         });
       }
       setLoaded(true);
@@ -137,6 +139,7 @@ export default function MaisonEditor() {
           b2bMinOrderCents: toCents(form.minOrder),
           leadTimeDays: form.leadTime ? Number(form.leadTime) : null,
           acceptsCommissions: form.acceptsCommissions,
+          assistantName: form.assistantName.trim() || null,
         },
       });
       setMsg({ kind: "ok", text: t("editor.saved") });
@@ -285,6 +288,9 @@ export default function MaisonEditor() {
                 })}
               </div>
             </div>
+            <Field label={t("editor.assistant_name")} error={errors.assistantName} hint={t("editor.assistant_name.hint")}>
+              <input value={form.assistantName} maxLength={40} onChange={(e) => setForm({ ...form, assistantName: e.target.value })} placeholder="Gennaro" />
+            </Field>
             {form.discipline === "TAILORING" && (
               <label className="check">
                 <input type="checkbox" checked={form.acceptsCommissions} onChange={(e) => setForm({ ...form, acceptsCommissions: e.target.checked })} />

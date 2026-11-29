@@ -50,6 +50,13 @@
       "when": 1795873475820,
       "tag": "0006_concierge",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795939160912,
+      "tag": "0007_bottega",
+      "breakpoints": true
     }
   ]
 }

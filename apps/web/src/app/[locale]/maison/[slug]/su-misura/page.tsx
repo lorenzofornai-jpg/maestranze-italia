@@ -24,7 +24,7 @@ export default async function BespokePage({ params }: { params: Params }) {
       <Header />
       <main className="bespoke-page">
         <div className="wrap">
-          <BespokeRequest maison={{ id: m.id, slug: m.slug, name: m.name }} />
+          <BespokeRequest maison={{ id: m.id, slug: m.slug, name: m.name, assistantName: m.assistantName }} />
         </div>
       </main>
       <Footer />

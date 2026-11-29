@@ -1004,3 +1004,73 @@ body:has(.concierge) .to-top {
   flex-wrap: wrap;
   position: relative;
 }
+
+/* --- L'assistente di bottega ------------------------------------------------------------------ */
+
+.as-figure .glasses {
+  stroke-width: 1.05;
+}
+.as-figure .tape path:not(.ticks) {
+  stroke-width: 1;
+}
+.as-figure .ticks {
+  stroke-width: 0.8;
+  opacity: 0.85;
+}
+.as-figure .hand {
+  stroke-width: 1.2;
+}
+.as-figure .unroll {
+  transform-box: view-box;
+  transform-origin: 36px 54px;
+  transform: scaleX(0);
+  opacity: 0;
+}
+.as-figure.measuring .unroll {
+  animation: as-unroll 3.2s var(--ease) infinite;
+}
+@keyframes as-unroll {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45%,
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+.as-figure .hand,
+.as-figure .arm {
+  transform-box: view-box;
+  transform-origin: 46px 62px;
+}
+.as-figure .tape path:not(.ticks) {
+  stroke-width: 1.1;
+}
+.as-figure.writing .hand,
+.as-figure.writing .arm {
+  animation: as-gesture 2.4s ease-in-out infinite;
+}
+@keyframes as-gesture {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+.as-figure.measuring .head {
+  animation: cg-nod 3.2s ease-in-out infinite;
+}
+.as-figure.arrive .body {
+  animation: cg-bow 2s var(--ease) both;
+}

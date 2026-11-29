@@ -8,9 +8,7 @@ import {
   CONVERSATION_LANGUAGES,
   COUNTRY_CODES,
   FABRICS,
-  FITS,
   GARMENTS,
-  MEASUREMENTS,
   OCCASIONS,
   type ConciergeDraft,
   type ContactKind,
@@ -21,7 +19,7 @@ import { ContactWarning, sortedCountries } from "@/components/atelier-bits";
 import { api, ApiFailure, errorMessage } from "@/lib/api";
 import { useLocale, useT } from "@/lib/i18n-client";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2;
 
 /** Campo dell'errore → passo del modulo in cui si trova. */
 const STEP_OF: Record<string, Step> = {
@@ -36,7 +34,7 @@ const STEP_OF: Record<string, Step> = {
   language: 2,
 };
 
-export function BespokeRequest({ maison }: { maison: { id: string; slug: string; name: string } }) {
+export function BespokeRequest({ maison }: { maison: { id: string; slug: string; name: string; assistantName: string | null } }) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
@@ -44,8 +42,6 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
   const [step, setStep] = useState<Step>(1);
   const [brief, setBrief] = useState({ garment: "", occasion: "", fabric: "", colour: "", description: "", budget: "OPEN", neededBy: "", country: "" });
   const [language, setLanguage] = useState<string>(locale);
-  const [measures, setMeasures] = useState<Record<string, string>>({});
-  const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<ContactKind[] | null>(null);
@@ -94,24 +90,18 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
   }, []);
 
   const set = (k: keyof typeof brief) => (v: string) => setBrief((b) => ({ ...b, [k]: v }));
-  const measured = MEASUREMENTS.some(([k]) => measures[k]?.trim());
 
   const submit = async (confirmContacts = false) => {
     setBusy(true);
     setErrors({});
     setError(null);
     setWarning(null);
-    const m: Record<string, number | string> = {};
-    for (const [k] of MEASUREMENTS) if (measures[k]?.trim()) m[k] = Number(measures[k]!.replace(",", "."));
-    if (measures.fit) m.fit = measures.fit;
     try {
       const r = await api<{ id: string }>("/commissions", {
         body: {
           maisonId: maison.id,
           language,
           brief: { ...brief, colour: brief.colour || undefined, neededBy: brief.neededBy || null, garment: brief.garment || undefined, occasion: brief.occasion || undefined, fabric: brief.fabric || undefined, country: brief.country || undefined },
-          measurements: Object.keys(m).length ? m : null,
-          measurementsConsent: consent,
           confirmContacts,
         },
       });
@@ -124,7 +114,7 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
       } else if (err instanceof ApiFailure && err.code === "VALIDATION_FAILED") {
         setErrors(err.fields);
         const first = Object.keys(err.fields)[0] ?? "";
-        setStep(STEP_OF[first] ?? 3);
+        setStep(STEP_OF[first] ?? 2);
       } else setError(errorMessage(t, err));
     }
   };
@@ -179,7 +169,7 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
       </header>
 
       <ol className="bespoke-steps" aria-label={t("req.title")}>
-        {([1, 2, 3] as Step[]).map((s) => (
+        {([1, 2] as Step[]).map((s) => (
           <li key={s} aria-current={step === s ? "step" : undefined} className={s < step ? "done" : undefined}>
             <button type="button" onClick={() => setStep(s)}>
               <span className="num">{String(s).padStart(2, "0")}</span>
@@ -257,59 +247,14 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
               </select>
             </Field>
           </div>
+          <p className="notice">{t("req.measures.later", { name: maison.assistantName ?? t("bt.assistant") })}</p>
+          {Object.keys(errors).length > 0 && <p className="notice error">{t("error.VALIDATION_FAILED")}</p>}
+          {error && <p className="notice error">{error}</p>}
           <div className="bespoke-nav">
             <button type="button" className="link" onClick={() => setStep(1)}>
               {t("req.back")}
             </button>
-            <button type="button" className="btn" onClick={() => setStep(3)}>
-              {t("req.next")} <span className="arrow" />
-            </button>
-          </div>
-        </section>
-      )}
-
-      {step === 3 && (
-        <section className="bespoke-panel fade" key="s3">
-          <p className="lead italic" style={{ margin: 0 }}>
-            {t("req.measures.lead")}
-          </p>
-          <div className="measures-grid">
-            {MEASUREMENTS.map(([k, min, max]) => (
-              <div key={k} className={`field measure ${err(`measurements.${k}`) ? "invalid" : ""}`}>
-                <label>
-                  {t(`measure.${k}`)}
-                  <span className="measure-input">
-                    <input
-                      inputMode="decimal"
-                      value={measures[k] ?? ""}
-                      onChange={(e) => setMeasures({ ...measures, [k]: e.target.value.replace(/[^\d.,]/g, "") })}
-                      placeholder={`${min}–${max}`}
-                    />
-                    <span className="unit">{k === "weightKg" ? "kg" : "cm"}</span>
-                  </span>
-                </label>
-                <span className="hint">{err(`measurements.${k}`) ? t(err(`measurements.${k}`)!) : t(`measure.${k}.how`)}</span>
-              </div>
-            ))}
-          </div>
-          <div className="bespoke-group">
-            <span className="bespoke-label">{t("measure.fit")}</span>
-            <Chips name={t("measure.fit")} options={FITS} value={measures.fit ?? ""} onPick={(v) => setMeasures({ ...measures, fit: v })} prefix="fit" />
-          </div>
-          {measured && (
-            <label className="check">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{t("measure.consent")}</span>
-            </label>
-          )}
-          {err("measurementsConsent") && <p className="notice error">{t(err("measurementsConsent")!)}</p>}
-          {Object.keys(errors).length > 0 && !err("measurementsConsent") && <p className="notice error">{t("error.VALIDATION_FAILED")}</p>}
-          {error && <p className="notice error">{error}</p>}
-          <div className="bespoke-nav">
-            <button type="button" className="link" onClick={() => setStep(2)}>
-              {t("req.back")}
-            </button>
-            <button type="button" className="btn" disabled={busy || (measured && !consent)} onClick={() => submit(false)}>
+            <button type="button" className="btn" disabled={busy} onClick={() => submit(false)}>
               {t("req.send")} <span className="arrow" />
             </button>
           </div>
@@ -318,6 +263,7 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
           </p>
         </section>
       )}
+
     </div>
   );
 }

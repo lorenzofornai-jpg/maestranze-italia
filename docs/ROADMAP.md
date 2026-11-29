@@ -8,6 +8,7 @@ Stato a novembre 2026. ✅ fatto · 🔜 prossimo · ◻️ da pianificare
 - ✅ Esplorazione per territorio e disciplina, ricerca full-text, frasi in linguaggio naturale
 - ✅ Ordini, autorizzazione forte del pagamento, custodia, accredito con commissione, rimborsi, controversie (fornitore *sandbox*)
 - ✅ SMS Twilio, push Expo, build EAS
+- ✅ **Assistenti di bottega** con nome e ritratto animato; misure prese a voce con la videocamera
 - ✅ **Il Concierge**: salotto con l'assistente LLM che consiglia le Maison e prepara il brief su misura
 - ✅ **Atelier: videochiamate con sottotitoli tradotti e appuntamenti nei due fusi orari**
 - ✅ **Atelier, primo passo (sartoria)**: brief guidato con misure, conversazione tradotta con dettatura e foto private, proposta con versioni, acconto e saldo in custodia, risposta entro 96 ore, avviso sui contatti esterni
@@ -116,9 +117,20 @@ Sì anche all'assistente di bottega **con la voce** (passo 3).
   prima del lancio, e limite di spesa giornaliero sulle chiamate all'LLM
 
 **Passo 3**
-- ◻️ **Assistenti di bottega** (LLM per singola Maison, su contenuti approvati dalla Maison), **anche con la voce**:
-  guida alla presa delle misure, abbinamenti del sommelier, scelta dei materiali. Non promettono prezzi né tempi:
-  la proposta è del maestro
+- ✅ **Assistenti di bottega**: ogni Maison ha il suo, con un nome proprio (Gennaro per Sartoria Partenopea; la
+  Maison lo sceglie nell'editor) e un ritratto animato (per la sartoria occhiali, gilet e metro al collo, che si
+  srotola quando misura). Accoglie in bottega nella lingua del cliente, conosce solo ciò che la Maison ha
+  pubblicato, mostra i pezzi della collezione e per la sartoria prepara la richiesta su misura. Il Concierge lo
+  presenta per nome quando indirizza a una Maison. Si scrive, con dettatura e risposte lette a voce a scelta
+- ✅ **Le misure guidate**: tolte dal modulo; dopo l'invio della richiesta, dall'Atelier, l'assistente guida a voce
+  con la videocamera e la sagoma che indica dove passare il metro, ascolta il numero letto, lo ripete e lo
+  registra per il maestro; a richiesta controlla la posizione da un fotogramma (non conservato)
+- ◻️ Voci più naturali (sintesi vocale di un servizio esterno al posto di quella del browser) e conversazione
+  a voce continua con l'assistente anche in bottega
+- ◻️ Assistenti per le altre arti con il loro attrezzo nel ritratto (il sommelier con il calice, il ceramista con il
+  tornio…); note dell'assistente scritte dalla Maison (consigli, abbinamenti, domande frequenti)
+- ◻️ Misure: confronto con un capo che il cliente ha già e che gli sta bene; seconda presa con il maestro in
+  videochiamata
 - ◻️ *Trunk show*: il maestro in trasferta (Milano, Londra, New York), prove prenotabili dal portale
 - ◻️ **Privacy**: conservazione limitata di misure e foto dopo la consegna, esportazione e cancellazione su richiesta
 

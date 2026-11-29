@@ -10,6 +10,7 @@ import "../site.css";
 import "../catalog.css";
 import "../atelier.css";
 import "../concierge.css";
+import "../bottega.css";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
