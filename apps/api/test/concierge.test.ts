@@ -40,8 +40,11 @@ describe("il Concierge", () => {
     const { model, seen } = scripted([
       { text: "Sono il Concierge di Maestranze, un assistente automatico. Vediamo le sartorie.", tools: [{ name: "search_maisons", input: { keywords: "giacca", discipline: "TAILORING" } }] },
       { tools: [{ name: "maison_details", input: { slug: "sartoria-partenopea" } }] },
+      { tools: [{ name: "present_maisons", input: { slugs: ["sartoria-partenopea"] } }] },
       { tools: [{ name: "draft_bespoke_brief", input: { slug: "sartoria-partenopea", garment: "SUIT_2", occasion: "WEDDING", description: "Un abito per le mie nozze a giugno.", country: "us" } }] },
       { text: "Ho preparato la bozza: la rilegga e la invii quando desidera." },
+      { tools: [{ name: "present_maisons", input: { slugs: ["sartoria-partenopea"] } }] },
+      { text: "Come Le dicevo, la Sartoria Partenopea." },
     ]);
     t = await setupApp({ concierge: model });
     const m = await approveMaison(t);
@@ -70,12 +73,16 @@ describe("il Concierge", () => {
     // La pagina ritrova la conversazione; la bozza si apre dalla richiesta su misura
     const saved = (await t.app.inject({ method: "GET", url: `/v1/concierge/sessions/${sessionId}` })).json();
     expect(saved.items.map((x: { kind: string }) => x.kind)).toEqual(["guest", "concierge", "maisons", "draft", "concierge"]);
+    // I risultati della ricerca non diventano schede: solo le Maison presentate, una volta sola
+    expect(items.filter((x: { kind: string }) => x.kind === "maisons")).toHaveLength(1);
     const draftId = items[1].draft.id;
     expect((await t.app.inject({ method: "GET", url: `/v1/concierge/sessions/${sessionId}/drafts/${draftId}` })).json().brief.description).toBe("Un abito per le mie nozze a giugno.");
 
     // Seconda battuta nella stessa conversazione: la storia continua
-    await t.app.inject({ method: "POST", url: "/v1/concierge", payload: { text: "Grazie", sessionId } });
-    expect((seen.at(-1) as unknown[]).length).toBe(9); // 8 della prima battuta + la nuova domanda
+    const again = lines((await t.app.inject({ method: "POST", url: "/v1/concierge", payload: { text: "Grazie", sessionId } })).body);
+    // La stessa Maison non si ripresenta nella stessa conversazione
+    expect(again.filter((e) => e.type === "item")).toHaveLength(0);
+    expect((seen.at(-1) as unknown[]).length).toBe(13); // 10 della prima battuta, la nuova domanda e il giro della presentazione
   });
 
   it("il Concierge sa se l'ospite ha fatto l'accesso, e chi è", async () => {

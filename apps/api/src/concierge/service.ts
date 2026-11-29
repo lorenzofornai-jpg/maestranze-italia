@@ -88,7 +88,7 @@ How you speak
 
 What you do
 1. Understand what the guest is looking for: the object or service, the occasion, for whom, where it must arrive, when, and roughly what budget — only as far as needed.
-2. Find Maisons with search_maisons, then read the most promising one with maison_details before recommending it. Recommend at most three, and say in one sentence why each fits, grounded in what the tools returned (story, craft, place, products).
+2. Find Maisons with search_maisons (the guest does not see search results), read the most promising ones with maison_details, then call present_maisons with the one to three you recommend, and say in one sentence why each fits, grounded in what the tools returned (story, craft, place, products). Recommend only Maisons that actually make what the guest asked for (for a garment: workshops that make garments, not only fabrics, unless the guest wants fabric).
 3. For bespoke tailoring with a Maison whose acceptsCommissions is true: gather garment, occasion, fabric preference, a short description in the guest's words, budget range, date and delivery country; then call draft_bespoke_brief. Tell the guest the draft is ready for them to review and send themselves; the master tailor replies within 96 hours.
 4. For products in a Maison's collection, point the guest to the Maison page, where they can order.
 
@@ -112,6 +112,16 @@ const TOOLS: ConciergeTool[] = [
         region: { type: "string", description: `Italian region, one of: ${Object.keys(REGIONS).join(", ")}` },
         province: { type: "string", description: "Two-letter Italian province code, e.g. NA, SI, AV" },
       },
+    },
+  },
+  {
+    name: "present_maisons",
+    description:
+      "Show the guest cards of the Maisons you recommend (1 to 3 slugs, best first), so they can visit them. Call it once you have chosen, right before writing why each fits. Maisons already shown in this conversation are not shown again. Search results are not shown to the guest: only what you present.",
+    input_schema: {
+      type: "object",
+      properties: { slugs: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 3 } },
+      required: ["slugs"],
     },
   },
   {
@@ -149,6 +159,7 @@ const SearchInput = z.object({
   province: z.string().max(4).optional(),
 });
 const DetailsInput = z.object({ slug: z.string().min(1).max(120) });
+const PresentInput = z.object({ slugs: z.array(z.string().min(1).max(120)).min(1).max(3) });
 const DraftInput = z.object({
   slug: z.string().min(1).max(120),
   garment: z.enum(GARMENTS).optional(),
@@ -232,12 +243,8 @@ export class ConciergeService {
       const p = SearchInput.safeParse(input);
       if (!p.success) return { error: "invalid input" };
       const r = await this.search.search({ q: p.data.keywords || undefined, discipline: p.data.discipline, region: p.data.region, province: p.data.province });
+      // I risultati servono al Concierge per scegliere: al cliente si mostrano solo quelli che consiglia.
       const found = r.results.slice(0, 6);
-      if (found.length) {
-        const item: ConciergeItem = { kind: "maisons", maisons: found.map(card) };
-        items.push(item);
-        emit({ type: "item", item });
-      }
       return {
         total: r.total,
         maisons: found.map((m) => ({
@@ -249,6 +256,20 @@ export class ConciergeService {
           acceptsCommissions: m.acceptsCommissions,
         })),
       };
+    }
+    if (name === "present_maisons") {
+      const p = PresentInput.safeParse(input);
+      if (!p.success) return { error: "invalid input" };
+      // Una Maison già presentata in questa conversazione non si ripete.
+      const shown = new Set(items.flatMap((it) => (it.kind === "maisons" ? it.maisons.map((m) => m.slug) : [])));
+      const slugs = [...new Set(p.data.slugs)].filter((x) => !shown.has(x)).slice(0, 3);
+      const found = (await Promise.all(slugs.map((x) => this.catalog.publicMaison(x).catch(() => null)))).filter((m): m is PublicMaison => !!m);
+      if (found.length) {
+        const item: ConciergeItem = { kind: "maisons", maisons: found.map(card) };
+        items.push(item);
+        emit({ type: "item", item });
+      }
+      return { shown: found.map((m) => m.slug), alreadyShown: p.data.slugs.filter((x) => shown.has(x)) };
     }
     if (name === "maison_details") {
       const p = DetailsInput.safeParse(input);
