@@ -31,7 +31,7 @@ export function speak(text: string, lang: string) {
  */
 export type BottegaMaison = { slug: string; name: string; discipline: string; assistantName: string | null; city: string };
 
-export function BottegaRoom({ maison, compact = false, onClose }: { maison: BottegaMaison; compact?: boolean; onClose?: () => void }) {
+export function BottegaRoom({ maison, compact = false, onClose, commissionId }: { maison: BottegaMaison; compact?: boolean; onClose?: () => void; commissionId?: string | null }) {
   const t = useT();
   const locale = useLocale();
   const storeKey = `mi_bottega_${maison.slug}`;
@@ -53,6 +53,8 @@ export function BottegaRoom({ maison, compact = false, onClose }: { maison: Bott
       } catch {}
     },
     messages: { failed: t("cg.failed"), tooLong: t("cg.too_long"), unavailable: t("bt.unavailable") },
+    // Nell'Atelier l'assistente riceve la commissione aperta: è il contesto più importante.
+    extra: commissionId ? { commissionId } : undefined,
   });
   const { items, setItems, live, busy, notice, sessionId, setSessionId } = conv;
   const dict = useDictation(locale, (s) => setText((v) => (v ? `${v.trimEnd()} ${s}` : s)));

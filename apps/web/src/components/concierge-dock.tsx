@@ -52,6 +52,12 @@ export function ConciergeDock() {
   useEffect(() => {
     if (!active) setOpen(false);
   }, [active]);
+  // L'assistente propone di prendere le misure: il pannello si chiude e si apre la sessione.
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener("mi-open-measure", close);
+    return () => window.removeEventListener("mi-open-measure", close);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -77,7 +83,7 @@ export function ConciergeDock() {
         <div className={`cg-drawer ${open ? "open" : ""}`} aria-hidden={!open}>
           <div className="cg-drawer-backdrop" onClick={() => setOpen(false)} />
           <aside className="cg-drawer-panel bottega" role="dialog" aria-label={who}>
-            {open && <BottegaRoom maison={bottega} compact onClose={() => setOpen(false)} />}
+            {open && <BottegaRoom maison={bottega} compact commissionId={commissionId} onClose={() => setOpen(false)} />}
           </aside>
         </div>
       </>

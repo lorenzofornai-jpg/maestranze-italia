@@ -31,6 +31,16 @@ export default function AtelierRoom() {
   const [callSession, setCallSession] = useState<CallSession | null>(null);
   const [incoming, setIncoming] = useState<CallView | null>(null);
   const [measuring, setMeasuring] = useState(false);
+  // L'assistente può aprire la presa delle misure: dal suo pannello o con ?misure=1 nell'indirizzo.
+  useEffect(() => {
+    const open = () => setMeasuring(true);
+    window.addEventListener("mi-open-measure", open);
+    if (new URLSearchParams(window.location.search).get("misure") === "1") {
+      setMeasuring(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    return () => window.removeEventListener("mi-open-measure", open);
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -318,7 +328,7 @@ export default function AtelierRoom() {
           </div>
         </div>
       )}
-      {measuring && (
+      {measuring && c.actions.includes("TAKE_MEASUREMENTS") && (
         <MeasureSession
           commission={c.id}
           discipline={c.maison.discipline}

@@ -168,7 +168,7 @@ export async function buildApp(opts: {
 
   // --- Il Concierge -----------------------------------------------------------------------------
   const conciergeModel = opts.concierge ?? (process.env.ANTHROPIC_API_KEY && config.AI_SEARCH !== "off" ? new LlmConciergeModel() : new NoConciergeModel());
-  const concierge = new ConciergeService(opts.db, search, catalog, conciergeModel, opts.now);
+  const concierge = new ConciergeService(opts.db, search, catalog, conciergeModel, opts.now, atelier);
   const conciergeLimit = { config: { rateLimit: { max: config.NODE_ENV === "test" ? 10_000 : 12, timeWindow: "1 minute" } } };
   app.get("/v1/concierge/status", async () => ({ enabled: concierge.enabled }));
   app.get<{ Params: { id: string } }>("/v1/concierge/sessions/:id", { preHandler: optionalSession }, async (req) => {

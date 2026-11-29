@@ -78,6 +78,26 @@ export function Item({ item, sessionId, guest, speaker }: { item: ConciergeItem;
         ))}
       </li>
     );
+  if (item.kind === "action") {
+    const href = `/${locale}/area/atelier/${item.commissionId}?misure=1`;
+    return (
+      <li className="cg-action">
+        <a
+          href={href}
+          className="btn"
+          onClick={(e) => {
+            // Già nella pagina della commissione: si apre subito la sessione, senza ricaricare.
+            if (window.location.pathname.endsWith(`/area/atelier/${item.commissionId}`)) {
+              e.preventDefault();
+              window.dispatchEvent(new CustomEvent("mi-open-measure", { detail: item.commissionId }));
+            }
+          }}
+        >
+          {t("at.measures.take", { name: speaker?.name ?? t("bt.assistant") })} <span className="arrow" />
+        </a>
+      </li>
+    );
+  }
   if (item.kind === "products")
     return (
       <li className="cg-products">

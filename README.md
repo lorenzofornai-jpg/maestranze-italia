@@ -74,7 +74,7 @@ App mobile: vedi [`docs/TEST-SU-TELEFONO.md`](docs/TEST-SU-TELEFONO.md).
 ## Test
 
 ```bash
-pnpm test        # 79 test: accesso e 2FA, catalogo e selezione, ricerca, ordini e pagamenti, Atelier, Concierge, canali SMS/push
+pnpm test        # 80 test: accesso e 2FA, catalogo e selezione, ricerca, ordini e pagamenti, Atelier, Concierge, canali SMS/push
 pnpm typecheck
 ```
 

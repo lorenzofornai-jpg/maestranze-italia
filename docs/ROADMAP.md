@@ -122,6 +122,10 @@ Sì anche all'assistente di bottega **con la voce** (passo 3).
   srotola quando misura). Accoglie in bottega nella lingua del cliente, conosce solo ciò che la Maison ha
   pubblicato, mostra i pezzi della collezione e per la sartoria prepara la richiesta su misura. Il Concierge lo
   presenta per nome quando indirizza a una Maison. Si scrive, con dettatura e risposte lette a voce a scelta
+- ✅ **L'assistente conosce il cliente**: a ogni risposta riceve la commissione aperta nell'Atelier (fase, brief,
+  proposta, pagamenti, misure, appuntamenti, ultimi messaggi: il contesto più importante), le altre commissioni e
+  gli ordini con la sua Maison, aperti o chiusi; solo dati del cliente e solo di quella Maison. Può proporre di
+  prendere subito le misure, con un pulsante che apre la sessione guidata
 - ✅ **Le misure guidate**: tolte dal modulo; dopo l'invio della richiesta, dall'Atelier, l'assistente guida a voce
   con la videocamera e la sagoma che indica dove passare il metro, ascolta il numero letto, lo ripete e lo
   registra per il maestro; a richiesta controlla la posizione da un fotogramma (non conservato)

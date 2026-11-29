@@ -110,3 +110,36 @@ describe("le misure guidate", () => {
     expect(maker.measurements).toMatchObject({ chestCm: 102, waistCm: 88, fit: "REGULAR" });
   });
 });
+
+describe("l'assistente conosce il cliente", () => {
+  it("riceve la commissione aperta, le altre commissioni e gli ordini con la sua Maison", async () => {
+    const script = scripted([{ tools: [{ name: "offer_measuring", input: {} }] }, { text: "Prendiamo le misure." }, { text: "Salve." }]);
+    t = await setupApp({ concierge: script.model });
+    const m = await tailor();
+    const buyer = await activeAccount(t, { subjectType: "PERSON", fiscalCode: "RSSMRA85T10A562S", sector: "PRIVATE" });
+    const brief = { garment: "SUIT_2", occasion: "WEDDING", fabric: "WOOL", description: "Abito per il matrimonio, linea morbida e spalla napoletana.", country: "IT" };
+    const first = (await t.app.inject({ method: "POST", url: "/v1/commissions", payload: { maisonId: m.maisonId, language: "it", brief: { ...brief, garment: "JACKET" } }, ...as(buyer.cookie) })).json();
+    const { id } = (await t.app.inject({ method: "POST", url: "/v1/commissions", payload: { maisonId: m.maisonId, language: "it", brief }, ...as(buyer.cookie) })).json();
+    await t.app.inject({ method: "POST", url: `/v1/commissions/${id}/proposals`, payload: { description: "Abito due pezzi in lana fresca, due prove.", priceCents: 300_000, depositPct: 40, leadTimeWeeks: 8, fittings: 2 }, ...as(m.maker.cookie) });
+    const address = { name: "Giulia Bianchi", street: "Via dei Neri 12", zip: "50122", city: "Firenze", province: "FI", phone: "3331234567" };
+    const order = (await t.app.inject({ method: "POST", url: "/v1/orders", payload: { maisonId: m.maisonId, items: [{ productId: m.productId, qty: 1 }], shippingAddress: address }, ...as(buyer.cookie) })).json();
+
+    const res = await t.app.inject({ method: "POST", url: `/v1/maisons/${m.slug}/assistant`, payload: { text: "A che punto siamo?", commissionId: id }, ...as(buyer.cookie) });
+    const sys = script.systems[0]!;
+    expect(sys).toMatch(/THE COMMISSION THE CLIENT IS LOOKING AT RIGHT NOW/);
+    expect(sys).toMatch(/phase: PROPOSED/);
+    expect(sys).toMatch(/3000,00/);
+    expect(sys).toMatch(/Measurements: not taken yet/);
+    expect(sys).toContain(first.number);
+    expect(sys).toContain(order.order.number);
+    expect(script.toolNames[0]).toContain("offer_measuring");
+    const items = lines(res.body).filter((e) => e.type === "item").map((e) => e.item);
+    expect(items[0]).toEqual({ kind: "action", action: "measure", commissionId: id });
+
+    // Un altro cliente non può far leggere all'assistente la commissione di qualcun altro
+    const other = await activeAccount(t);
+    await t.app.inject({ method: "POST", url: `/v1/maisons/${m.slug}/assistant`, payload: { text: "Salve", commissionId: id }, ...as(other.cookie) });
+    expect(script.systems.at(-1)).not.toMatch(/THE COMMISSION THE CLIENT IS LOOKING AT/);
+    expect(script.systems.at(-1)).not.toContain(first.number);
+  });
+});

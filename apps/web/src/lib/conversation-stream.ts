@@ -7,7 +7,14 @@ import type { ConciergeEvent, ConciergeItem } from "@maestranze/shared";
  * Conversazione trasmessa riga per riga (NDJSON) con il Concierge o con un assistente di bottega:
  * il testo compare mentre viene scritto, schede e bozze arrivano al loro posto.
  */
-export function useConversationStream(opts: { endpoint: string; locale: string; onSession?: (id: string) => void; messages: { failed: string; tooLong: string; unavailable: string } }) {
+export function useConversationStream(opts: {
+  endpoint: string;
+  locale: string;
+  onSession?: (id: string) => void;
+  messages: { failed: string; tooLong: string; unavailable: string };
+  /** Campi in più per ogni messaggio (es. la commissione aperta nell'Atelier). */
+  extra?: Record<string, unknown>;
+}) {
   const [items, setItems] = useState<ConciergeItem[]>([]);
   const [live, setLive] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +45,7 @@ export function useConversationStream(opts: { endpoint: string; locale: string; 
         method: "POST",
         headers: { "content-type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ text: message, sessionId: session.current, locale: opts.locale }),
+        body: JSON.stringify({ text: message, sessionId: session.current, locale: opts.locale, ...opts.extra }),
       });
       if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({}));

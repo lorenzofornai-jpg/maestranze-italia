@@ -44,7 +44,9 @@ export type ConciergeItem =
   | { kind: "concierge"; text: string }
   | { kind: "maisons"; maisons: ConciergeMaisonCard[] }
   | { kind: "products"; maison: { slug: string; name: string }; products: ConciergeProductCard[] }
-  | { kind: "draft"; draft: ConciergeDraft };
+  | { kind: "draft"; draft: ConciergeDraft }
+  /** Un'azione che l'assistente propone di fare subito (es. prendere le misure di una commissione). */
+  | { kind: "action"; action: "measure"; commissionId: string };
 
 /** Eventi trasmessi riga per riga (NDJSON) mentre il Concierge risponde. */
 export type ConciergeEvent =
