@@ -29,7 +29,9 @@ export function speak(text: string, lang: string) {
  * La bottega: una stanza chiara, luce di finestra sul banco. L'assistente accoglie il cliente, lo guida
  * tra i pezzi della Maison e, per la sartoria, prepara con lui la richiesta su misura.
  */
-export function BottegaRoom({ maison }: { maison: { slug: string; name: string; discipline: string; assistantName: string | null; city: string } }) {
+export type BottegaMaison = { slug: string; name: string; discipline: string; assistantName: string | null; city: string };
+
+export function BottegaRoom({ maison, compact = false, onClose }: { maison: BottegaMaison; compact?: boolean; onClose?: () => void }) {
   const t = useT();
   const locale = useLocale();
   const storeKey = `mi_bottega_${maison.slug}`;
@@ -117,7 +119,26 @@ export function BottegaRoom({ maison }: { maison: { slug: string; name: string; 
   const suggestions = tailor ? [1, 2, 3] : [4, 5, 6];
 
   return (
-    <div className={`bt-room ${empty ? "empty" : ""}`}>
+    <div className={`bt-room ${empty ? "empty" : ""} ${compact ? "compact" : ""}`}>
+      {compact && (
+        <header className="cg-drawer-head bt-drawer-head">
+          <span className="ms-portrait">
+            <AssistantFigure discipline={maison.discipline} mood={busy ? "writing" : "idle"} size={52} />
+          </span>
+          <span className="cg-drawer-title">
+            <span className="display">{name}</span>
+            <span className="cg-disclosure">{t("bt.eyebrow", { maison: maison.name })}</span>
+          </span>
+          {onClose && (
+            <button type="button" className="cg-close" onClick={onClose} aria-label={t("cg.summary.close")}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
+        </header>
+      )}
+      {!compact && (
       <header className="bt-welcome">
         <span className="bt-portrait">
           <AssistantFigure discipline={maison.discipline} mood={busy ? "writing" : empty ? "arrive" : "idle"} size={104} />
@@ -127,6 +148,7 @@ export function BottegaRoom({ maison }: { maison: { slug: string; name: string; 
         <p className="bt-intro">{t(tailor ? "bt.intro.tailor" : "bt.intro", { name, maison: maison.name, city: maison.city })}</p>
         <p className="cg-disclosure">{t("bt.disclosure")}</p>
       </header>
+      )}
 
       {enabled === false && <p className="bt-notice">{t("bt.unavailable")}</p>}
 

@@ -210,13 +210,13 @@ function ConciergeNotes({ c }: { c: CommissionView }) {
     <>
       {state === "idle" && (
         <button type="button" className="tr-toggle" onClick={load}>
-          {t("cg.summary")}
+          {t("at.summary", { name: c.maison.assistantName ?? t("bt.assistant") })}
         </button>
       )}
-      {state === "loading" && <p className="small italic" style={{ margin: 0 }}>{t("cg.summary.loading")}</p>}
+      {state === "loading" && <p className="small italic" style={{ margin: 0 }}>{t("at.summary.loading", { name: c.maison.assistantName ?? t("bt.assistant") })}</p>}
       {state === "shown" && (
         <div className="cg-summary rise">
-          <span className="cg-who">{t("cg.summary")}</span>
+          <span className="cg-who">{t("at.summary", { name: c.maison.assistantName ?? t("bt.assistant") })}</span>
           <div className="cg-prose">
             <Prose text={text} />
           </div>

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ConciergeSigil } from "@/components/concierge-emblem";
+import { AssistantFigure, ConciergeSigil } from "@/components/concierge-emblem";
 import { ConciergeRoom } from "@/components/concierge-room";
+import { BottegaRoom, type BottegaMaison } from "@/components/bottega-room";
 import { useConciergePresence } from "@/lib/concierge-presence";
 import { useLocale, useT } from "@/lib/i18n-client";
 
@@ -20,6 +21,26 @@ export function ConciergeDock() {
   const { active } = useConciergePresence();
   const [open, setOpen] = useState(false);
   const [enabled, setEnabled] = useState(false);
+  // Dentro una Maison (la sua pagina, la richiesta su misura, la commissione nell'Atelier) il cerchio
+  // è del suo assistente di bottega; il Concierge resta fuori, nelle pagine del portale.
+  const maisonSlug = pathname.match(/^\/(?:it|en)\/maison\/([^/?#]+)/)?.[1] ?? null;
+  const commissionId = pathname.match(/^\/(?:it|en)\/area\/atelier\/([0-9a-f-]{36})/)?.[1] ?? null;
+  const [bottega, setBottega] = useState<BottegaMaison | null>(null);
+  useEffect(() => {
+    setBottega(null);
+    setOpen(false);
+    const load = async () => {
+      let slug = maisonSlug;
+      if (!slug && commissionId) {
+        const c = await fetch(`/api/v1/commissions/${commissionId}`, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null));
+        slug = c?.maison?.slug ?? null;
+      }
+      if (!slug) return;
+      const m = await fetch(`/api/v1/maisons/${encodeURIComponent(slug)}`, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null));
+      if (m) setBottega({ slug: m.slug, name: m.name, discipline: m.discipline, assistantName: m.assistantName, city: m.city });
+    };
+    load().catch(() => {});
+  }, [maisonSlug, commissionId]);
 
   useEffect(() => {
     fetch("/api/v1/concierge/status")
@@ -38,8 +59,30 @@ export function ConciergeDock() {
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
 
-  // Nel salotto il Concierge è già lì; nelle pagine di accesso non serve.
-  if (!enabled || /^\/(it|en)\/(concierge|accedi|registrati|attiva|nuova-password|password-dimenticata)(\/|$)/.test(pathname)) return null;
+  // Nel salotto il Concierge è già lì, in bottega l'assistente è già al banco; nelle pagine di accesso non serve.
+  if (!enabled || /^\/(it|en)\/(concierge|accedi|registrati|attiva|nuova-password|password-dimenticata)(\/|$)/.test(pathname) || /\/bottega$/.test(pathname)) return null;
+
+  if (maisonSlug || commissionId) {
+    if (!bottega) return null;
+    const who = bottega.assistantName ?? t("bt.assistant");
+    const label = t("bt.dock", { name: who });
+    return (
+      <>
+        <button type="button" className={`cg-dock bt-dock ${open ? "open" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={label}>
+          <span className="bt-dock-portrait">
+            <AssistantFigure discipline={bottega.discipline} size={40} />
+          </span>
+          <span className="cg-dock-label">{label}</span>
+        </button>
+        <div className={`cg-drawer ${open ? "open" : ""}`} aria-hidden={!open}>
+          <div className="cg-drawer-backdrop" onClick={() => setOpen(false)} />
+          <aside className="cg-drawer-panel bottega" role="dialog" aria-label={who}>
+            {open && <BottegaRoom maison={bottega} compact onClose={() => setOpen(false)} />}
+          </aside>
+        </div>
+      </>
+    );
+  }
 
   const label = active ? t("cg.dock.open") : t("cg.dock.call");
   return (

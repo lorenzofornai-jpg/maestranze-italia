@@ -377,6 +377,9 @@ export const atelierIt = {
 
   // --- L'assistente di bottega ---
   "bt.assistant": "l'assistente di bottega",
+  "bt.dock": "Parli con {name}",
+  "at.summary": "Il punto di {name}",
+  "at.summary.loading": "{name} sta rileggendo la conversazione…",
   "bt.title": "In bottega · {maison}",
   "bt.eyebrow": "In bottega · {maison}",
   "bt.intro": "Benvenuto. Sono {name}, l'assistente della bottega di {city}: Le racconto i nostri pezzi e La aiuto a scegliere quello giusto.",
@@ -797,6 +800,9 @@ export const atelierEn: Record<AtelierKey, string> = {
   "req.from_concierge": "The Concierge prepared this draft with you: read through each step, add your measurements if you wish, and send it.",
 
   "bt.assistant": "the workshop assistant",
+  "bt.dock": "Talk to {name}",
+  "at.summary": "{name}'s notes",
+  "at.summary.loading": "{name} is reading the conversation…",
   "bt.title": "In the workshop · {maison}",
   "bt.eyebrow": "In the workshop · {maison}",
   "bt.intro": "Welcome. I am {name}, the assistant of the workshop in {city}: I will tell you about our pieces and help you choose the right one.",

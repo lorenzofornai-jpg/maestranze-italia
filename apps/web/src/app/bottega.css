@@ -569,3 +569,75 @@
 .ms-portrait .cg-figure {
   transform: translateY(8%);
 }
+
+/* L'assistente nel cerchio in basso, dentro le pagine della sua Maison. */
+.bt-dock {
+  background: rgba(250, 246, 238, 0.96);
+  border-color: rgba(140, 111, 63, 0.6);
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgba(107, 79, 51, 0.2), inset 0 0 0 3px rgba(250, 246, 238, 0.96), inset 0 0 0 4px rgba(140, 111, 63, 0.2);
+}
+.bt-dock .cg-dock-label {
+  color: var(--ink-2);
+}
+.bt-dock-portrait {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.bt-dock-portrait .cg-figure {
+  color: #8c6f3f;
+  transform: translateY(10%) scale(1.15);
+}
+.cg-drawer-panel.bottega {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(460px, 100%);
+  min-height: 0;
+  padding: 26px 26px 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-104%);
+  transition: transform 700ms var(--ease);
+  box-shadow: 20px 0 60px rgba(60, 40, 20, 0.25);
+}
+.cg-drawer.open .cg-drawer-panel.bottega {
+  transform: none;
+}
+.cg-drawer-panel.bottega::after {
+  display: none;
+}
+.bt-room.compact {
+  gap: 24px;
+}
+.bt-drawer-head {
+  border-bottom-color: var(--line);
+}
+.bt-drawer-head .cg-drawer-title .display {
+  color: var(--ink);
+}
+.bt-drawer-head .cg-close {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+.bt-room.compact .cg-thread {
+  border-top: 0;
+  padding-top: 0;
+}
+.bt-room.compact .cg-prose p {
+  font-size: 19px;
+}
+.bt-room.compact .cg-suggestions {
+  grid-template-columns: 1fr;
+}
+.bt-room.compact .cg-input {
+  position: sticky;
+  bottom: -30px;
+  background: var(--linen);
+  padding-top: 12px;
+}
