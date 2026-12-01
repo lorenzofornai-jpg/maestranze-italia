@@ -264,6 +264,8 @@ export const maisons = pgTable(
     acceptsCommissions: boolean("accepts_commissions").notNull().default(false),
     /** Nome proprio dell'assistente di bottega (LLM) che accoglie i clienti. */
     assistantName: text("assistant_name"),
+    /** Voce dell'assistente quando parla: «male» o «female». */
+    assistantVoice: text("assistant_voice"),
     status: maisonStatus("status").notNull().default("DRAFT"),
     /** Calcolato dal servizio di ricerca su profilo, territorio e collezione. */
     searchVector: tsvector("search_vector"),

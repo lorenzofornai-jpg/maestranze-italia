@@ -37,7 +37,7 @@ export function ConciergeDock() {
       }
       if (!slug) return;
       const m = await fetch(`/api/v1/maisons/${encodeURIComponent(slug)}`, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null));
-      if (m) setBottega({ slug: m.slug, name: m.name, discipline: m.discipline, assistantName: m.assistantName, city: m.city });
+      if (m) setBottega({ slug: m.slug, name: m.name, discipline: m.discipline, assistantName: m.assistantName, assistantVoice: m.assistantVoice, city: m.city });
     };
     load().catch(() => {});
   }, [maisonSlug, commissionId]);

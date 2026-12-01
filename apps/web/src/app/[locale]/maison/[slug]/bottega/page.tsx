@@ -23,7 +23,7 @@ export default async function BottegaPage({ params }: { params: Params }) {
       <Header />
       <main className="bottega">
         <div className="wrap">
-          <BottegaRoom maison={{ slug: m.slug, name: m.name, discipline: m.discipline, assistantName: m.assistantName, city: m.city }} />
+          <BottegaRoom maison={{ slug: m.slug, name: m.name, discipline: m.discipline, assistantName: m.assistantName, assistantVoice: m.assistantVoice, city: m.city }} />
         </div>
       </main>
       <Footer />

@@ -82,6 +82,7 @@ export function toPublicMaison(m: Maison): PublicMaison {
     coverImage: m.coverImage,
     acceptsCommissions: m.acceptsCommissions && m.discipline === "TAILORING",
     assistantName: m.assistantName ?? null,
+    assistantVoice: (m.assistantVoice as "male" | "female" | null) ?? null,
   };
 }
 
@@ -155,6 +156,7 @@ export class CatalogService {
       leadTimeDays: data.leadTimeDays ?? null,
       acceptsCommissions: data.discipline === "TAILORING" && (data.acceptsCommissions ?? existing?.acceptsCommissions ?? false),
       assistantName: data.assistantName === undefined ? (existing?.assistantName ?? null) : data.assistantName || null,
+      assistantVoice: data.assistantVoice === undefined ? (existing?.assistantVoice ?? null) : data.assistantVoice || null,
       updatedAt: this.now(),
     };
     if (existing) {

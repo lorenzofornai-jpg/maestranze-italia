@@ -7,29 +7,24 @@ import { Item, Prose, type Guest, type Speaker } from "@/components/concierge-ro
 import { useDictation } from "@/components/atelier-bits";
 import { useConversationStream } from "@/lib/conversation-stream";
 import { useLocale, useT } from "@/lib/i18n-client";
+import { utterance } from "@/lib/voice";
 
 const VOICE_PREF = "mi_bottega_voice";
 
-/** Legge ad alta voce, con la voce del browser nella lingua indicata (se c'è). */
-export function speak(text: string, lang: string) {
+/** Legge ad alta voce, con la voce dell'assistente (maschile o femminile) nella lingua indicata. */
+export function speak(text: string, lang: string, gender?: "male" | "female" | null) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const clean = text.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   if (!clean) return;
-  const u = new SpeechSynthesisUtterance(clean);
-  const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang) && /premium|enhanced|natural/i.test(v.name)) ?? voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-  if (voice) u.voice = voice;
-  u.lang = voice?.lang ?? lang;
-  u.rate = 0.98;
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
+  window.speechSynthesis.speak(utterance(clean, lang, gender));
 }
 
 /**
  * La bottega: una stanza chiara, luce di finestra sul banco. L'assistente accoglie il cliente, lo guida
  * tra i pezzi della Maison e, per la sartoria, prepara con lui la richiesta su misura.
  */
-export type BottegaMaison = { slug: string; name: string; discipline: string; assistantName: string | null; city: string };
+export type BottegaMaison = { slug: string; name: string; discipline: string; assistantName: string | null; assistantVoice?: "male" | "female" | null; city: string };
 
 export function BottegaRoom({ maison, compact = false, onClose, commissionId }: { maison: BottegaMaison; compact?: boolean; onClose?: () => void; commissionId?: string | null }) {
   const t = useT();
@@ -91,7 +86,7 @@ export function BottegaRoom({ maison, compact = false, onClose, commissionId }: 
   const send = async (raw: string) => {
     if (!raw.trim() || busy) return;
     setText("");
-    await conv.send(raw, (reply) => voiceRef.current && speak(reply, locale));
+    await conv.send(raw, (reply) => voiceRef.current && speak(reply, locale, maison.assistantVoice));
     input.current?.focus();
   };
 
@@ -103,7 +98,7 @@ export function BottegaRoom({ maison, compact = false, onClose, commissionId }: 
     } catch {}
     if (!next) window.speechSynthesis?.cancel();
     // Il primo tocco «sblocca» la voce su iPhone e iPad.
-    else speak(t("bt.voice.on"), locale);
+    else speak(t("bt.voice.on"), locale, maison.assistantVoice);
   };
 
   const leave = () => {

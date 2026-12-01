@@ -332,7 +332,7 @@ export interface CommissionView {
   viewerLanguage: string;
   /** Lingua del cliente e lingua della Maison. */
   languages: { buyer: string; maker: string };
-  maison: { id: string; slug: string; name: string; city: string; region: string; discipline: string; assistantName: string | null };
+  maison: { id: string; slug: string; name: string; city: string; region: string; discipline: string; assistantName: string | null; assistantVoice: "male" | "female" | null };
   buyer: { displayName: string; country: string };
   brief: TailoringBrief & { descriptionShown: string; descriptionOriginal: string | null };
   /** Visibili solo al cliente e alla Maison. */
@@ -470,6 +470,7 @@ export const MEASURE_GUIDE: Record<"it" | "en", { steps: Record<MeasurementKey, 
 
 export interface MeasureGuide {
   assistantName: string | null;
+  assistantVoice: "male" | "female" | null;
   language: string;
   steps: { key: MeasurementKey; title: string; how: string; min: number; max: number; unit: "cm" | "kg" }[];
   phrases: Record<string, string>;

@@ -1,0 +1,1 @@
+ALTER TABLE "maisons" ADD COLUMN "assistant_voice" text;

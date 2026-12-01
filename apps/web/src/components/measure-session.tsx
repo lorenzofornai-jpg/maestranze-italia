@@ -7,6 +7,7 @@ import { speechLocale, speechRecognition } from "@/components/atelier-bits";
 import { AssistantFigure } from "@/components/concierge-emblem";
 import { api, errorMessage } from "@/lib/api";
 import { useT } from "@/lib/i18n-client";
+import { utterance } from "@/lib/voice";
 
 type Stage = "loading" | "welcome" | "measure" | "fit" | "saving" | "done";
 
@@ -30,16 +31,11 @@ const numberIn = (s: string) => {
   return m ? Number(m[0].replace(",", ".")) : null;
 };
 
-/** Parla e risolve quando ha finito (o subito, se il browser non ha la voce). */
-function say(text: string, lang: string) {
+/** Parla con la voce dell'assistente e risolve quando ha finito (o subito, se il browser non ha la voce). */
+function say(text: string, lang: string, gender?: "male" | "female" | null) {
   return new Promise<void>((resolve) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return resolve();
-    const u = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const v = voices.find((x) => x.lang.toLowerCase().startsWith(lang) && /premium|enhanced|natural/i.test(x.name)) ?? voices.find((x) => x.lang.toLowerCase().startsWith(lang));
-    if (v) u.voice = v;
-    u.lang = v?.lang ?? lang;
-    u.rate = 0.97;
+    const u = utterance(text, lang, gender);
     u.onend = () => resolve();
     u.onerror = () => resolve();
     window.speechSynthesis.cancel();
@@ -109,12 +105,12 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
       if (!guide || !step) return;
       if (n < step.min || n > step.max) {
         setHeard(null);
-        say(guide.phrases.odd ?? "", lang).then(() => live.current && listen());
+        say(guide.phrases.odd ?? "", lang, guide?.assistantVoice).then(() => live.current && listen());
         return;
       }
       setHeard(n);
       setValues((v) => ({ ...v, [step.key]: n }));
-      say(fmt(n, step.unit), lang);
+      say(fmt(n, step.unit), lang, guide?.assistantVoice);
       // Si passa alla misura seguente da soli; «Correggi» ferma il passaggio.
       advance.current = setTimeout(() => next(), 2200);
     },
@@ -153,7 +149,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     setTip(null);
     setTyped("");
     let cancelled = false;
-    say(`${step.title}. ${step.how} ${guide.phrases.ask ?? ""}`, lang).then(() => !cancelled && live.current && listen());
+    say(`${step.title}. ${step.how} ${guide.phrases.ask ?? ""}`, lang, guide?.assistantVoice).then(() => !cancelled && live.current && listen());
     return () => {
       cancelled = true;
       stopListening();
@@ -169,7 +165,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     } catch {
       setCameraOff(true);
     }
-    await say(guide.phrases.intro ?? "", lang);
+    await say(guide.phrases.intro ?? "", lang, guide?.assistantVoice);
     setIndex(0);
     setStage("measure");
   };
@@ -181,7 +177,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     if (index + 1 < guide.steps.length) setIndex((i) => i + 1);
     else {
       setStage("fit");
-      say(guide.phrases.fit ?? "", lang);
+      say(guide.phrases.fit ?? "", lang, guide?.assistantVoice);
     }
   }
 
@@ -212,7 +208,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     try {
       const r = await api<{ ok: boolean; tip: string }>(`/commissions/${commission}/measuring/check`, { body: { key: step.key, image } });
       setTip({ ok: r.ok, text: r.tip });
-      await say(r.tip, lang);
+      await say(r.tip, lang, guide?.assistantVoice);
       if (live.current) listen();
     } catch (err) {
       setTip({ ok: false, text: errorMessage(t, err) });
@@ -227,7 +223,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     try {
       const view = await api<CommissionView>(`/commissions/${commission}/measurements`, { body: { measurements: { ...values, fit }, consent: true } });
       setStage("done");
-      await say(guide.phrases.done ?? "", lang);
+      await say(guide.phrases.done ?? "", lang, guide?.assistantVoice);
       onSaved(view);
     } catch (err) {
       setError(errorMessage(t, err));

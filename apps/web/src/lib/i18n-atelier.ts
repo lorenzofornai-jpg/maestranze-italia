@@ -432,6 +432,9 @@ export const atelierIt = {
   "error.COACH_UNAVAILABLE": "Il controllo della posizione non è disponibile in questo momento: può proseguire comunque.",
   "req.measures.later": "Le misure non servono adesso: dopo l'invio le prenderete insieme, {name} La guiderà in videochiamata e le registrerà per il maestro.",
   "editor.assistant_name": "Nome dell'assistente di bottega",
+  "editor.assistant_voice": "Voce dell'assistente",
+  "editor.voice.male": "Maschile",
+  "editor.voice.female": "Femminile",
   "editor.assistant_name.hint": "Un nome proprio: accoglie i clienti nella bottega (assistente automatico) e il Concierge lo presenta.",
 };
 
@@ -856,5 +859,8 @@ export const atelierEn: Record<AtelierKey, string> = {
   "error.COACH_UNAVAILABLE": "The position check is not available just now: you can carry on anyway.",
   "req.measures.later": "No measurements needed now: once the request is sent you will take them together — {name} will guide you by video call and record them for the master.",
   "editor.assistant_name": "Name of the workshop assistant",
+  "editor.assistant_voice": "Assistant's voice",
+  "editor.voice.male": "Male",
+  "editor.voice.female": "Female",
   "editor.assistant_name.hint": "A proper name: it welcomes clients in the workshop (an automatic assistant) and the Concierge introduces it.",
 };

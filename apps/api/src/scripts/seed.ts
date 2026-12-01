@@ -292,8 +292,10 @@ async function main() {
     "distilleria-val-di-torre": "Pietro",
     "lanificio-valle-del-cervo": "Elena",
   };
+  const female = new Set(["Assunta", "Ilaria", "Chiara", "Elena"]);
   for (const [slug, name] of Object.entries(assistants)) {
     await db.update(maisons).set({ assistantName: name }).where(and(eq(maisons.slug, slug), isNull(maisons.assistantName)));
+    await db.update(maisons).set({ assistantVoice: female.has(name) ? "female" : "male" }).where(and(eq(maisons.slug, slug), isNull(maisons.assistantVoice)));
   }
   await new SearchService(db).reindexAll();
   console.log(`\nAccount dimostrativi — password ${PASSWORD}\n  staff@maestranze.it (staff)\n  chef@osteria.it (ristorante)`);

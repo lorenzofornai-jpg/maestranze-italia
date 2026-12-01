@@ -800,7 +800,7 @@ export class AtelierService {
       viewer: party,
       viewerLanguage: lang,
       languages: { buyer: c.language, maker: maker.locale },
-      maison: { id: maison.id, slug: maison.slug, name: maison.name, city: maison.city, region: maison.region, discipline: maison.discipline, assistantName: maison.assistantName ?? null },
+      maison: { id: maison.id, slug: maison.slug, name: maison.name, city: maison.city, region: maison.region, discipline: maison.discipline, assistantName: maison.assistantName ?? null, assistantVoice: (maison.assistantVoice as "male" | "female" | null) ?? null },
       buyer: { displayName: displayName(buyer), country: brief.country },
       brief: { ...brief, descriptionShown: b.text, descriptionOriginal: b.original },
       measurements: (c.measurements as Measurements | null) ?? null,

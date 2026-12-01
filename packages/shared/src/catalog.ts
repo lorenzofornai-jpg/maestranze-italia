@@ -80,6 +80,8 @@ export const maisonSchema = z.object({
   acceptsCommissions: z.boolean().optional(),
   /** Nome proprio dell'assistente di bottega. */
   assistantName: z.string().trim().max(40).optional().nullable(),
+  /** Voce dell'assistente quando parla. */
+  assistantVoice: z.enum(["male", "female"]).optional().nullable(),
 });
 export type MaisonInput = z.input<typeof maisonSchema>;
 
@@ -141,6 +143,8 @@ export interface PublicMaison {
   acceptsCommissions: boolean;
   /** Nome dell'assistente di bottega che accoglie i clienti (null = senza nome proprio). */
   assistantName: string | null;
+  /** Voce dell'assistente: maschile o femminile. */
+  assistantVoice: "male" | "female" | null;
   productCount?: number;
   products?: PublicProduct[];
 }
