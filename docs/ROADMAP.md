@@ -129,8 +129,11 @@ Sì anche all'assistente di bottega **con la voce** (passo 3).
 - ✅ **Le misure guidate**: tolte dal modulo; dopo l'invio della richiesta, dall'Atelier, l'assistente guida a voce
   con la videocamera e la sagoma che indica dove passare il metro, ascolta il numero letto, lo ripete e lo
   registra per il maestro; a richiesta controlla la posizione da un fotogramma (non conservato)
-- ◻️ Voci più naturali (sintesi vocale di un servizio esterno al posto di quella del browser) e conversazione
-  a voce continua con l'assistente anche in bottega
+- ✅ **Voce professionale con ElevenLabs** (chiave solo sul server): voce del genere dell'assistente, calda e
+  pacata, scelta tra quelle dell'account o imposta per ID; frasi ripetute servite dalla memoria; se manca la chiave
+  o il servizio non risponde, voce del dispositivo
+- ◻️ Una voce diversa per ogni assistente (ID per Maison nell'editor), conversazione a voce continua in bottega,
+  limite di spesa giornaliero sulla voce
 - ◻️ Assistenti per le altre arti con il loro attrezzo nel ritratto (il sommelier con il calice, il ceramista con il
   tornio…); note dell'assistente scritte dalla Maison (consigli, abbinamenti, domande frequenti)
 - ◻️ Misure: confronto con un capo che il cliente ha già e che gli sta bene; seconda presa con il maestro in

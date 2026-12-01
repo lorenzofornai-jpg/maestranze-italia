@@ -24,6 +24,12 @@ const envSchema = z.object({
   AI_TRANSLATION: z.enum(["auto", "on", "off"]).default("auto"),
   MEDIA_DIR: z.string().default("./uploads"),
   /** Videochiamate: server STUN pubblico per la connessione diretta; TURN facoltativo per le reti più chiuse. */
+  /** Voce degli assistenti con ElevenLabs (facoltativa: senza chiave si usa la voce del browser). */
+  ELEVENLABS_API_KEY: z.string().optional(),
+  ELEVENLABS_MODEL: z.string().default("eleven_multilingual_v2"),
+  /** Facoltativi: voci scelte a mano (ID di ElevenLabs) al posto della scelta automatica. */
+  ELEVENLABS_VOICE_MALE: z.string().optional(),
+  ELEVENLABS_VOICE_FEMALE: z.string().optional(),
   STUN_URLS: z.string().default("stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302"),
   TURN_URLS: z.string().optional(),
   TURN_USERNAME: z.string().optional(),

@@ -37,3 +37,8 @@ if [ -n "${ANTHROPIC_API_KEY:-}" ] || grep -qE "^ANTHROPIC_API_KEY=.+" "$ENV"; t
 else
   echo "Ricerca in linguaggio naturale: regole (nessuna ANTHROPIC_API_KEY; vedi docs/AVVIO-CODESPACES.md)."
 fi
+if [ -n "${ELEVENLABS_API_KEY:-}" ] || grep -qE "^ELEVENLABS_API_KEY=.+" "$ENV"; then
+  echo "Voce degli assistenti: ElevenLabs attiva."
+else
+  echo "Voce degli assistenti: voce del dispositivo (nessuna ELEVENLABS_API_KEY; vedi docs/AVVIO-CODESPACES.md)."
+fi

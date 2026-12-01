@@ -7,7 +7,7 @@ import { speechLocale, speechRecognition } from "@/components/atelier-bits";
 import { AssistantFigure } from "@/components/concierge-emblem";
 import { api, errorMessage } from "@/lib/api";
 import { useT } from "@/lib/i18n-client";
-import { utterance } from "@/lib/voice";
+import { speakText, stopSpeaking, unlockAudio } from "@/lib/voice";
 
 type Stage = "loading" | "welcome" | "measure" | "fit" | "saving" | "done";
 
@@ -31,18 +31,8 @@ const numberIn = (s: string) => {
   return m ? Number(m[0].replace(",", ".")) : null;
 };
 
-/** Parla con la voce dell'assistente e risolve quando ha finito (o subito, se il browser non ha la voce). */
-function say(text: string, lang: string, gender?: "male" | "female" | null) {
-  return new Promise<void>((resolve) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return resolve();
-    const u = utterance(text, lang, gender);
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-    setTimeout(resolve, Math.min(20_000, 1500 + text.length * 70));
-  });
-}
+/** Parla con la voce dell'assistente (professionale se attiva) e risolve quando ha finito. */
+const say = (text: string, lang: string, gender?: "male" | "female" | null) => speakText(text, lang, gender);
 
 /**
  * La presa delle misure con l'assistente di bottega: la videocamera mostra il cliente con la sagoma
@@ -83,7 +73,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
       try {
         rec.current?.abort?.();
       } catch {}
-      window.speechSynthesis?.cancel();
+      stopSpeaking();
       if (advance.current) clearTimeout(advance.current);
     };
   }, [commission, t]);
@@ -159,6 +149,8 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
 
   const start = async () => {
     if (!guide) return;
+    // Il tocco su «Iniziamo» sblocca l'audio su iPhone e iPad.
+    unlockAudio();
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false });
       if (video.current) video.current.srcObject = stream.current;

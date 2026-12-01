@@ -88,6 +88,22 @@ altrimenti usa le regole. La chiave si dà come **secret di Codespaces**, mai in
 Prova su **Le Maison** con una frase: sotto la ricerca compare «Interpretato dall'LLM». Se invece dice
 come prima, nel terminale `grep "\[search\]" /tmp/maestranze-api.log | tail -3` mostra il motivo.
 
+## 8. Voce degli assistenti (ElevenLabs)
+
+Gennaro e gli altri assistenti parlano con una voce professionale se trovano `ELEVENLABS_API_KEY`;
+altrimenti usano la voce del dispositivo (meno naturale, e su alcuni computer solo femminile).
+
+1. Crea un account su **elevenlabs.io** (per le prove basta il piano Starter).
+2. **Profile → API Keys → Create API Key**: dai il permesso *Text to Speech* e *Voices (read)*; copia la chiave.
+3. github.com/settings/codespaces → **New secret**: nome `ELEVENLABS_API_KEY`, valore la chiave,
+   repository `maestranze-italia`. Accetta di ricaricare il Codespace.
+4. Nel terminale: `bash .devcontainer/start.sh` → deve dire «Voce degli assistenti: ElevenLabs attiva».
+
+La voce si sceglie da sola tra quelle del tuo account (genere dell'assistente, timbro caldo e pacato,
+accento italiano se c'è). Per avere più scelta, nella **Voice Library** di ElevenLabs aggiungi al tuo
+account qualche voce italiana maschile e femminile calda; per imporne una, metti il suo ID nei secret
+`ELEVENLABS_VOICE_MALE` / `ELEVENLABS_VOICE_FEMALE`.
+
 ## Note
 
 - I link del Codespace sono **privati**: si aprono solo con il tuo account GitHub. Per mostrare il sito a

@@ -58,3 +58,85 @@ export function utterance(text: string, lang: string, gender: "male" | "female" 
   u.rate = 0.97;
   return u;
 }
+
+// --- La voce professionale (ElevenLabs, dal portale) ---------------------------------------------
+
+let serverVoice: Promise<boolean> | null = null;
+const serverEnabled = () =>
+  (serverVoice ??= fetch("/api/v1/voice/status")
+    .then((r) => r.json())
+    .then((r) => !!r.enabled)
+    .catch(() => false));
+
+let player: HTMLAudioElement | null = null;
+const audio = () => (player ??= new Audio());
+
+/**
+ * Su iPhone e iPad l'audio parte solo dopo un tocco: lo si «sblocca» al primo gesto (inizio delle misure,
+ * «Ascolta le risposte»), poi le frasi successive possono essere lette senza altri tocchi.
+ */
+export function unlockAudio() {
+  const a = audio();
+  a.muted = true;
+  a.src = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoRBqpAAAAAAD/+xBkAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+  a.play()
+    .then(() => {
+      a.pause();
+      a.muted = false;
+    })
+    .catch(() => {
+      a.muted = false;
+    });
+  void serverEnabled();
+}
+
+/** Interrompe la voce in corso (dell'una o dell'altra fonte). */
+export function stopSpeaking() {
+  player?.pause();
+  if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+}
+
+/**
+ * Fa parlare l'assistente: voce professionale del portale se attiva, altrimenti la voce del dispositivo
+ * del genere giusto. Risolve quando la frase è finita.
+ */
+export async function speakText(text: string, lang: string, gender: "male" | "female" | null | undefined): Promise<void> {
+  const clean = text.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+  if (!clean || typeof window === "undefined") return;
+  stopSpeaking();
+  if (await serverEnabled()) {
+    try {
+      const r = await fetch("/api/v1/voice", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ text: clean.slice(0, 1200), gender: gender ?? "male", lang }),
+      });
+      if (r.ok) {
+        const url = URL.createObjectURL(await r.blob());
+        const a = audio();
+        a.src = url;
+        await new Promise<void>((resolve) => {
+          const done = () => {
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          a.onended = done;
+          a.onerror = done;
+          a.onpause = () => a.ended || done();
+          a.play().catch(done);
+        });
+        return;
+      }
+    } catch {}
+  }
+  // Voce del dispositivo, come riserva.
+  if (!("speechSynthesis" in window)) return;
+  await new Promise<void>((resolve) => {
+    const u = utterance(clean, lang, gender);
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    window.speechSynthesis.speak(u);
+    setTimeout(resolve, Math.min(20_000, 1500 + clean.length * 70));
+  });
+}

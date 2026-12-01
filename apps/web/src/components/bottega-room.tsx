@@ -7,17 +7,13 @@ import { Item, Prose, type Guest, type Speaker } from "@/components/concierge-ro
 import { useDictation } from "@/components/atelier-bits";
 import { useConversationStream } from "@/lib/conversation-stream";
 import { useLocale, useT } from "@/lib/i18n-client";
-import { utterance } from "@/lib/voice";
+import { speakText, stopSpeaking, unlockAudio } from "@/lib/voice";
 
 const VOICE_PREF = "mi_bottega_voice";
 
-/** Legge ad alta voce, con la voce dell'assistente (maschile o femminile) nella lingua indicata. */
+/** Legge ad alta voce, con la voce dell'assistente (professionale se attiva, altrimenti del dispositivo). */
 export function speak(text: string, lang: string, gender?: "male" | "female" | null) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  const clean = text.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
-  if (!clean) return;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance(clean, lang, gender));
+  void speakText(text, lang, gender);
 }
 
 /**
@@ -96,16 +92,19 @@ export function BottegaRoom({ maison, compact = false, onClose, commissionId }: 
     try {
       localStorage.setItem(VOICE_PREF, next ? "1" : "0");
     } catch {}
-    if (!next) window.speechSynthesis?.cancel();
-    // Il primo tocco «sblocca» la voce su iPhone e iPad.
-    else speak(t("bt.voice.on"), locale, maison.assistantVoice);
+    if (!next) stopSpeaking();
+    else {
+      // Il primo tocco «sblocca» la voce su iPhone e iPad.
+      unlockAudio();
+      speak(t("bt.voice.on"), locale, maison.assistantVoice);
+    }
   };
 
   const leave = () => {
     try {
       localStorage.removeItem(storeKey);
     } catch {}
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     setItems([]);
     setSessionId(null);
   };

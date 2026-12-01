@@ -9,6 +9,7 @@ import { CatalogService } from "./catalog/service";
 import { AtelierService } from "./atelier/service";
 import { DiskMediaStore, MAX_IMAGE_BYTES, PrivateFiles, type MediaStore } from "./lib/media";
 import { LlmTranslator, NoTranslator, type Translator } from "./lib/translate";
+import { ElevenLabsVoice, NoVoice, type VoiceService } from "./lib/voice";
 import { CallService } from "./atelier/calls";
 import { LlmMeasureCoach, MeasureService, NoMeasureCoach, type MeasureCoach } from "./atelier/measure";
 import { ConciergeService, LlmConciergeModel, NoConciergeModel, summarizeCommission, type ConciergeModel } from "./concierge/service";
@@ -51,6 +52,7 @@ export async function buildApp(opts: {
   translator?: Translator;
   concierge?: ConciergeModel;
   coach?: MeasureCoach;
+  voice?: VoiceService;
 }) {
   const { config } = opts;
   const app = Fastify({ logger: opts.logger ?? process.env.DEBUG_API === "1", trustProxy: true, bodyLimit: 64 * 1024 });
@@ -204,6 +206,29 @@ export async function buildApp(opts: {
   // L'assistente di bottega di una Maison
   app.post<{ Params: { slug: string } }>("/v1/maisons/:slug/assistant", { ...conciergeLimit, preHandler: optionalSession }, async (req, reply) =>
     converse(req, reply, req.params.slug),
+  );
+
+  // --- La voce degli assistenti (ElevenLabs) ------------------------------------------------------
+  const voice =
+    opts.voice ??
+    (config.ELEVENLABS_API_KEY
+      ? new ElevenLabsVoice({ apiKey: config.ELEVENLABS_API_KEY, model: config.ELEVENLABS_MODEL, male: config.ELEVENLABS_VOICE_MALE, female: config.ELEVENLABS_VOICE_FEMALE }, (m) => app.log.warn(m))
+      : new NoVoice());
+  app.get("/v1/voice/status", async () => ({ enabled: voice.enabled }));
+  app.post(
+    "/v1/voice",
+    { config: { rateLimit: { max: config.NODE_ENV === "test" ? 10_000 : 40, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const b = body(req);
+      const text = typeof b.text === "string" ? b.text : "";
+      if (!voice.enabled) throw new ApiError(503, "VOICE_UNAVAILABLE");
+      if (!text.trim() || text.length > 1200) throw Errors.validation({ text: "voice.text" });
+      const gender = b.gender === "female" ? "female" : "male";
+      const lang = typeof b.lang === "string" && /^[a-z]{2}$/.test(b.lang) ? b.lang : "it";
+      const audio = await voice.speak({ text, gender, lang });
+      if (!audio) throw new ApiError(503, "VOICE_UNAVAILABLE");
+      return reply.header("cache-control", "private, max-age=86400").type("audio/mpeg").send(audio);
+    },
   );
 
   // --- Le misure, guidate dall'assistente di bottega ---------------------------------------------
