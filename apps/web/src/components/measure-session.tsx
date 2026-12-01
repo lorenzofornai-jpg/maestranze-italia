@@ -50,6 +50,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
   const [typed, setTyped] = useState("");
   const [heard, setHeard] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
+  const [micProblem, setMicProblem] = useState(() => !speechRecognition());
   const [tip, setTip] = useState<{ ok: boolean; text: string } | null>(null);
   const [checking, setChecking] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
@@ -122,15 +123,28 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
       if (n != null) record(n);
     };
     r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
+    r.onerror = (e: any) => {
+      setListening(false);
+      // «no-speech» è solo silenzio; gli altri errori vogliono dire che il microfono non si può usare.
+      if (e?.error && e.error !== "no-speech" && e.error !== "aborted") setMicProblem(true);
+    };
     rec.current = r;
     try {
       r.start();
       setListening(true);
+      setMicProblem(false);
     } catch {
       setListening(false);
+      setMicProblem(true);
     }
   }, [guide, record]);
+
+  /** Gennaro ripete l'istruzione della misura, poi ascolta. */
+  const repeat = () => {
+    if (!guide || !step) return;
+    stopListening();
+    say(`${step.title}. ${step.how} ${guide.phrases.ask ?? ""}`, lang, guide.assistantVoice).then(() => live.current && listen());
+  };
 
   // A ogni misura: l'assistente spiega, poi ascolta.
   useEffect(() => {
@@ -152,7 +166,9 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     // Il tocco su «Iniziamo» sblocca l'audio su iPhone e iPad.
     unlockAudio();
     try {
-      stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false });
+      // Si chiede anche il microfono, così il riconoscimento vocale ha già il permesso; l'audio non si usa.
+      stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: true });
+      stream.current.getAudioTracks().forEach((tr) => tr.stop());
       if (video.current) video.current.srcObject = stream.current;
     } catch {
       setCameraOff(true);
@@ -290,10 +306,11 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
               ) : (
                 <span className="ms-listening">
                   {listening && <span className="ms-mic" aria-hidden="true" />}
-                  {listening ? t("ms.listening") : t("ms.say_number")}
+                  {listening ? t("ms.listening") : micProblem ? t("ms.type_number") : t("ms.say_number")}
                 </span>
               )}
             </div>
+            {micProblem && !listening && heard == null && <p className="ms-tip">{t("ms.mic_problem")}</p>}
             {tip && <p className={`ms-tip ${tip.ok ? "ok" : ""}`}>{tip.text}</p>}
             <form
               className="ms-typed"
@@ -314,9 +331,16 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
                   {t("ms.correct")}
                 </button>
               ) : (
-                <button type="button" className="link" onClick={listen}>
-                  {t("ms.repeat")}
-                </button>
+                <>
+                  <button type="button" className="link" onClick={repeat}>
+                    {t("ms.repeat")}
+                  </button>
+                  {!listening && speechRecognition() && (
+                    <button type="button" className="link" onClick={listen}>
+                      {t("ms.speak_now")}
+                    </button>
+                  )}
+                </>
               )}
               {guide?.coach && !cameraOff && step.key !== "weightKg" && (
                 <button type="button" className="link" onClick={check} disabled={checking}>
