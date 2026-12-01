@@ -210,7 +210,12 @@ export default function AtelierRoom() {
                 : t("act.request_balance")}
           </p>
           <div className="side-form-actions">
-            <button className="btn" onClick={() => act(form === "START_WORK" ? "start-work" : form === "WITHDRAW" ? "withdraw" : "request-balance")}>
+            {form === "WITHDRAW" && (
+              <Field label={t("act.withdraw.note")} hint={t("act.withdraw.note.hint")}>
+                <textarea rows={3} value={fields.note} dir="auto" maxLength={4000} onChange={(e) => setFields({ ...fields, note: e.target.value })} />
+              </Field>
+            )}
+            <button className="btn" onClick={() => act(form === "START_WORK" ? "start-work" : form === "WITHDRAW" ? "withdraw" : "request-balance", form === "WITHDRAW" && fields.note.trim() ? { note: fields.note } : {})}>
               {t("act.confirm")}
             </button>
             <button className="link" onClick={() => setForm(null)}>

@@ -48,7 +48,7 @@ export function atelierRoutes(
     atelier.acceptProposal(acct(req), uuid(req.params.id), body(req), deps.channelOf(req), deps.ctx(req)),
   );
   app.post<P>("/v1/commissions/:id/pay-deposit", strictMe, async (req) => atelier.payDeposit(acct(req), uuid(req.params.id), deps.channelOf(req), deps.ctx(req)));
-  app.post<P>("/v1/commissions/:id/withdraw", me, async (req) => atelier.withdraw(acct(req), uuid(req.params.id)));
+  app.post<P>("/v1/commissions/:id/withdraw", me, async (req) => atelier.withdraw(acct(req), uuid(req.params.id), body(req).note));
 
   // Lavorazione, saldo, consegna
   app.post<P>("/v1/commissions/:id/start-work", me, async (req) => atelier.startWork(acct(req), uuid(req.params.id)));

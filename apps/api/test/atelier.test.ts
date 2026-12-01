@@ -175,8 +175,11 @@ describe("l'Atelier", () => {
     await post(s.maker.cookie, `/v1/commissions/${id}/proposals`, { description: "Giacca monopetto in cashmere, una prova in imbastitura.", priceCents: 250_000, depositPct: 30, leadTimeWeeks: 6, fittings: 1 });
     const accepted = (await post(s.buyer.cookie, `/v1/commissions/${id}/accept`, { address: NY })).json();
     await authorize(s.buyer.cookie, accepted);
-    const w = (await post(s.buyer.cookie, `/v1/commissions/${id}/withdraw`)).json();
+    const w = (await post(s.buyer.cookie, `/v1/commissions/${id}/withdraw`, { note: "Ho trovato una soluzione più vicina a casa." })).json();
     expect(w.phase).toBe("WITHDRAWN");
+    // Il motivo, facoltativo, resta nella conversazione tradotto per il maestro
+    const reason = (await view(s.maker.cookie, id)).messages.find((x: { author: string; kind: string }) => x.author === "BUYER" && x.kind === "TEXT");
+    expect(reason.text).toBe("[it] Ho trovato una soluzione più vicina a casa.");
     expect(t.payments.calls.filter((c) => c.op === "refund").map((c) => c.amountCents)).toEqual([75_000]);
     expect((await post(s.maker.cookie, `/v1/commissions/${id}/start-work`)).statusCode).toBe(409);
   });

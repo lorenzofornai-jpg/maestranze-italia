@@ -417,6 +417,11 @@ export class AtelierService {
     return this.view(buyer, id);
   }
 
+  private async buyerNote(c: Commission, buyer: Account, maker: Account, maison: Maison, text: string) {
+    const translations = await this.translateInto(text, c.language, maker.locale, maison.discipline);
+    await this.db.insert(commissionMessages).values({ commissionId: c.id, author: "BUYER", authorAccountId: buyer.id, kind: "TEXT", body: text, language: c.language, translations });
+  }
+
   /** Il cliente accetta: indirizzo di consegna, poi l'acconto con autorizzazione forte. */
   async acceptProposal(buyer: Account, id: string, input: { address?: unknown }, channel: Channel, ctx: RequestContext) {
     const { c, maison, maker } = await this.as(buyer, id, "BUYER");
@@ -457,9 +462,12 @@ export class AtelierService {
     return { order: await this.orders.view(buyer, orderId), authorization };
   }
 
-  async withdraw(buyer: Account, id: string) {
-    const { c, maker } = await this.as(buyer, id, "BUYER");
+  async withdraw(buyer: Account, id: string, note?: unknown) {
+    const { c, maker, maison } = await this.as(buyer, id, "BUYER");
+    const text = typeof note === "string" ? note.trim().slice(0, 4000) : "";
     const row = await this.move(c.id, [...OPEN, "AGREED"], "WITHDRAWN");
+    // Il motivo, se il cliente lo scrive, resta nella conversazione prima della chiusura.
+    if (text) await this.buyerNote(c, buyer, maker, maison, text);
     await this.db
       .update(commissionProposals)
       .set({ status: "WITHDRAWN" })
