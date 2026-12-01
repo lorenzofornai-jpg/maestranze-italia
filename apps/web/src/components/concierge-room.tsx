@@ -69,7 +69,7 @@ export function Item({ item, sessionId, guest, speaker }: { item: ConciergeItem;
               </span>
               <span className="cg-card-name">{m.name}</span>
               <span className="cg-card-tag">{pick(m.tagline, locale)}</span>
-              {m.assistantName && <span className="cg-card-host">{t("cg.card.host", { name: m.assistantName })}</span>}
+              <span className="cg-card-host">{t("cg.card.host")}</span>
               <span className="cg-card-visit">
                 {t("cg.visit")} <span className="arrow" />
               </span>

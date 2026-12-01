@@ -139,7 +139,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     }
   }, [guide, record]);
 
-  /** Gennaro ripete l'istruzione della misura, poi ascolta. */
+  /** Il Maestro di bottega ripete l'istruzione della misura, poi ascolta. */
   const repeat = () => {
     if (!guide || !step) return;
     stopListening();
@@ -239,7 +239,7 @@ export function MeasureSession({ commission, discipline, onClose, onSaved }: { c
     }
   };
 
-  const name = guide?.assistantName ?? t("bt.assistant");
+  const name = t("bt.master");
   const progress = guide ? `${Math.min(index + 1, guide.steps.length)} / ${guide.steps.length}` : "";
 
   return (

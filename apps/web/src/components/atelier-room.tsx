@@ -210,13 +210,13 @@ function ConciergeNotes({ c }: { c: CommissionView }) {
     <>
       {state === "idle" && (
         <button type="button" className="tr-toggle" onClick={load}>
-          {t("at.summary", { name: c.maison.assistantName ?? t("bt.assistant") })}
+          {t("at.summary", { name: t("bt.master") })}
         </button>
       )}
-      {state === "loading" && <p className="small italic" style={{ margin: 0 }}>{t("at.summary.loading", { name: c.maison.assistantName ?? t("bt.assistant") })}</p>}
+      {state === "loading" && <p className="small italic" style={{ margin: 0 }}>{t("at.summary.loading", { name: t("bt.master") })}</p>}
       {state === "shown" && (
         <div className="cg-summary rise">
-          <span className="cg-who">{t("at.summary", { name: c.maison.assistantName ?? t("bt.assistant") })}</span>
+          <span className="cg-who">{t("at.summary", { name: t("bt.master") })}</span>
           <div className="cg-prose">
             <Prose text={text} />
           </div>
@@ -339,12 +339,12 @@ export function BriefPanel({ c, onMeasure }: { c: CommissionView; onMeasure?: ()
         </>
       ) : (
         <p className="small italic" style={{ margin: 0 }}>
-          {t(c.viewer === "BUYER" ? "at.measures.none.buyer" : "at.measures.none", { name: c.maison.assistantName ?? t("bt.assistant") })}
+          {t(c.viewer === "BUYER" ? "at.measures.none.buyer" : "at.measures.none", { name: t("bt.master") })}
         </p>
       )}
       {onMeasure && c.actions.includes("TAKE_MEASUREMENTS") && (
         <button type="button" className={measured.length ? "link" : "btn block ms-cta"} style={{ alignSelf: measured.length ? "flex-start" : undefined }} onClick={onMeasure}>
-          {measured.length ? t("at.measures.retake", { name: c.maison.assistantName ?? t("bt.assistant") }) : t("at.measures.take", { name: c.maison.assistantName ?? t("bt.assistant") })}
+          {measured.length ? t("at.measures.retake", { name: t("bt.master") }) : t("at.measures.take", { name: t("bt.master") })}
           {!measured.length && <span className="arrow" />}
         </button>
       )}

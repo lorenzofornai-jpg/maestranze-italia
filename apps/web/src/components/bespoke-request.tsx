@@ -247,7 +247,7 @@ export function BespokeRequest({ maison }: { maison: { id: string; slug: string;
               </select>
             </Field>
           </div>
-          <p className="notice">{t("req.measures.later", { name: maison.assistantName ?? t("bt.assistant") })}</p>
+          <p className="notice">{t("req.measures.later", { name: t("bt.master") })}</p>
           {Object.keys(errors).length > 0 && <p className="notice error">{t("error.VALIDATION_FAILED")}</p>}
           {error && <p className="notice error">{error}</p>}
           <div className="bespoke-nav">

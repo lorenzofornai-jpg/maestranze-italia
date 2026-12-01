@@ -118,8 +118,8 @@ export default async function MaisonPage({ params }: { params: Params }) {
               </span>
               <div className="maison-bottega-copy">
                 <span className="eyebrow">{t("bt.section.eyebrow")}</span>
-                <h2 className="display h3">{t("bt.section.title", { name: m.assistantName ?? t("bt.assistant") })}</h2>
-                <p className="lead">{t(m.discipline === "TAILORING" ? "bt.section.body.tailor" : "bt.section.body", { name: m.assistantName ?? t("bt.assistant") })}</p>
+                <h2 className="display h3">{t("bt.section.title", { name: t("bt.master") })}</h2>
+                <p className="lead">{t(m.discipline === "TAILORING" ? "bt.section.body.tailor" : "bt.section.body", { name: t("bt.master") })}</p>
                 <Link href={`/${locale}/maison/${m.slug}/bottega`} className="btn">
                   {t("bt.section.cta")} <span className="arrow" />
                 </Link>

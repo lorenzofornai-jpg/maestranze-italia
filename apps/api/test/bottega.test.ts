@@ -60,7 +60,8 @@ describe("l'assistente di bottega", () => {
     expect(items[0]).toMatchObject({ kind: "products", maison: { slug: m.slug }, products: [{ slug: m.productSlug }] });
     expect(items[0].products).toHaveLength(1);
     expect(items[1]).toMatchObject({ kind: "draft", draft: { maison: { slug: m.slug } } });
-    expect(script.systems[0]).toMatch(/You are Gennaro, the workshop assistant of Sartoria Partenopea/);
+    expect(script.systems[0]).toMatch(/You are il Maestro di bottega, the workshop assistant of Sartoria Partenopea/);
+    expect(script.systems[0]).not.toMatch(/Gennaro/);
     expect(script.systems[0]).toMatch(/Tre generazioni di sarti/);
     expect(script.toolNames[0]).toEqual(["present_products", "draft_bespoke_brief"]);
 
@@ -71,12 +72,12 @@ describe("l'assistente di bottega", () => {
     expect(systems.length + toolNames.length).toBe(0);
   });
 
-  it("il Concierge conosce il nome dell'assistente e lo presenta", async () => {
+  it("il Concierge presenta il Maestro di bottega della Maison", async () => {
     const script = scripted([{ tools: [{ name: "maison_details", input: { slug: "sartoria-partenopea" } }] }, { text: "La accoglierà Gennaro." }]);
     t = await setupApp({ concierge: script.model });
     await tailor();
     await t.app.inject({ method: "POST", url: "/v1/concierge", payload: { text: "Un abito" } });
-    expect(script.systems[0]).toMatch(/introduce that assistant by name/);
+    expect(script.systems[0]).toMatch(/Alla Sartoria Partenopea La accoglierà il Maestro di bottega/);
     const pub = (await t.app.inject({ method: "GET", url: "/v1/maisons/sartoria-partenopea" })).json();
     expect(pub.assistantName).toBe("Gennaro");
   });
@@ -92,7 +93,7 @@ describe("le misure guidate", () => {
     const { id } = (await t.app.inject({ method: "POST", url: "/v1/commissions", payload: { maisonId: m.maisonId, language: "ja", brief }, ...as(buyer.cookie) })).json();
 
     const guide = (await t.app.inject({ method: "GET", url: `/v1/commissions/${id}/measuring`, ...as(buyer.cookie) })).json();
-    expect(guide).toMatchObject({ assistantName: "Gennaro", language: "ja", coach: true });
+    expect(guide).toMatchObject({ assistantName: null, language: "ja", coach: true });
     expect(guide.steps).toHaveLength(10);
     expect(guide.steps[2]).toMatchObject({ key: "chestCm", title: "[ja] Torace", unit: "cm" });
     expect(guide.phrases.heard).toContain("{n}");

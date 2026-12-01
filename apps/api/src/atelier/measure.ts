@@ -130,7 +130,7 @@ export class MeasureService {
   async guide(account: Account, id: string): Promise<MeasureGuide> {
     const { c, maison } = await this.buyerCommission(account, id);
     const g = await this.localized(c.language);
-    return { ...g, assistantName: maison.assistantName ?? null, assistantVoice: (maison.assistantVoice as "male" | "female" | null) ?? null, coach: this.coach.enabled };
+    return { ...g, assistantName: null, assistantVoice: (maison.assistantVoice as "male" | "female" | null) ?? null, coach: this.coach.enabled };
   }
 
   async check(account: Account, id: string, input: unknown) {

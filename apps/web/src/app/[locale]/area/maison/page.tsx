@@ -141,7 +141,6 @@ export default function MaisonEditor() {
           b2bMinOrderCents: toCents(form.minOrder),
           leadTimeDays: form.leadTime ? Number(form.leadTime) : null,
           acceptsCommissions: form.acceptsCommissions,
-          assistantName: form.assistantName.trim() || null,
           assistantVoice: form.assistantVoice || null,
         },
       });
@@ -291,9 +290,6 @@ export default function MaisonEditor() {
                 })}
               </div>
             </div>
-            <Field label={t("editor.assistant_name")} error={errors.assistantName} hint={t("editor.assistant_name.hint")}>
-              <input value={form.assistantName} maxLength={40} onChange={(e) => setForm({ ...form, assistantName: e.target.value })} placeholder="Gennaro" />
-            </Field>
             <Field label={t("editor.assistant_voice")} error={errors.assistantVoice}>
               <select value={form.assistantVoice} onChange={(e) => setForm({ ...form, assistantVoice: e.target.value })}>
                 <option value="">{t("field.select")}</option>

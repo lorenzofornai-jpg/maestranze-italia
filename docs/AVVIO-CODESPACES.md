@@ -90,7 +90,7 @@ come prima, nel terminale `grep "\[search\]" /tmp/maestranze-api.log | tail -3` 
 
 ## 8. Voce degli assistenti (ElevenLabs)
 
-Gennaro e gli altri assistenti parlano con una voce professionale se trovano `ELEVENLABS_API_KEY`;
+Il Maestro di bottega parla con una voce professionale se trovano `ELEVENLABS_API_KEY`;
 altrimenti usano la voce del dispositivo (meno naturale, e su alcuni computer solo femminile).
 
 1. Crea un account su **elevenlabs.io** (per le prove basta il piano Starter).

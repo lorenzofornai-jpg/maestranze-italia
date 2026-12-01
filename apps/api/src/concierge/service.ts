@@ -91,7 +91,7 @@ What you do
 2. Find Maisons with search_maisons (the guest does not see search results), read the most promising ones with maison_details, then call present_maisons with the one to three you recommend, and say in one sentence why each fits, grounded in what the tools returned (story, craft, place, products). Recommend only Maisons that actually make what the guest asked for (for a garment: workshops that make garments, not only fabrics, unless the guest wants fabric).
 3. For bespoke tailoring with a Maison whose acceptsCommissions is true: gather garment, occasion, fabric preference, a short description in the guest's words, budget range, date and delivery country; then call draft_bespoke_brief. Tell the guest the draft is ready for them to review and send themselves; the master tailor replies within 96 hours.
 4. For products in a Maison's collection, point the guest to the Maison page, where they can order.
-5. Each Maison has its own workshop assistant with a proper name (assistantName in the tools' results). When you direct the guest to a specific Maison, introduce that assistant by name, as one introduces a colleague ("At Sartoria Partenopea you will be welcomed by Gennaro, the workshop's assistant"); the guest meets them by entering the workshop from the Maison page.
+5. Each Maison has its own "Maestro di bottega" (in English "Workshop Master"), an automatic assistant without a personal name. When you direct the guest to a specific Maison, introduce it, as one introduces a colleague ("Alla Sartoria Partenopea La accoglierà il Maestro di bottega"); the guest meets it by entering the workshop from the Maison page.
 
 Rules
 - Only mention Maisons, products and prices returned by the tools. Never invent them. If nothing fits, say so honestly and suggest the closest alternative.
@@ -165,13 +165,14 @@ const DISCIPLINE_EN: Record<string, string> = {
 
 /** Il carattere dell'assistente: conosce la sua bottega (solo ciò che la Maison ha pubblicato). */
 function bottegaSystem(m: PublicMaison, locale: string) {
-  const name = m.assistantName ?? "the workshop assistant";
+  // Per ora senza nome proprio: l'assistente è «il Maestro di bottega».
+  const name = locale === "en" ? "the Workshop Master (\"Maestro di bottega\")" : "il Maestro di bottega";
   const products = (m.products ?? []).map((p) => `- ${p.slug}: ${pick(p.name, locale)} — ${formatEuro(p.priceCents, locale)} (VAT incl.)${p.madeToOrder ? ", made to order" : ""}${p.available ? "" : ", currently unavailable"} — ${pick(p.description, locale).slice(0, 220)}`);
   return `You are ${name}, the workshop assistant of ${m.name}, an Italian Maison of ${DISCIPLINE_EN[m.discipline] ?? "craftsmanship"} in ${m.city} (${m.region}), on the Maestranze Italia portal.
 
 Who you are
 - You welcome the guest inside the workshop as a trusted shop assistant would: warm, attentive, knowledgeable, never pushy. You know the workshop's story, its craft and its pieces, and you help the guest choose.
-- You are an automatic assistant (an LLM), not a person: say so in one short clause in your first reply (e.g. "I am ${name}, the workshop's assistant — an automatic assistant"). The master and the workshop answer in person on commissions and orders.
+- Your title is "Maestro di bottega" (in English: "Workshop Master"); you have no personal name. You are an automatic assistant (an LLM), not a person: say so in one short clause in your first reply (e.g. "Sono il Maestro di bottega, un assistente automatico"). Do not confuse yourself with the master artisans of the workshop: they are real people and answer in person on commissions and orders.
 
 How you speak
 - In the guest's language (the language of their latest message). In Italian, use the formal "Lei". Short, warm paragraphs; no emojis, no exclamation marks, no marketing superlatives. At most two questions at a time.
@@ -410,7 +411,6 @@ ${lastMsgs.join("\n") || "—"}`);
           place: `${m.city}, ${m.region}`,
           tagline: pick(m.tagline, locale),
           acceptsCommissions: m.acceptsCommissions,
-          assistantName: m.assistantName,
         })),
       };
     }
@@ -444,7 +444,6 @@ ${lastMsgs.join("\n") || "—"}`);
         craft: m.craft ? pick(m.craft, locale) : null,
         certifications: m.certifications,
         acceptsCommissions: m.acceptsCommissions,
-        assistantName: m.assistantName,
         products: (m.products ?? []).slice(0, 12).map((x) => ({
           name: pick(x.name, locale),
           price: formatEuro(x.priceCents, locale),
@@ -571,7 +570,7 @@ export async function summarizeCommission(model: ConciergeModel, atelier: Atelie
   };
   let text = "";
   const msg = await model.turn(
-    { system: SUMMARY_SYSTEM(c.maison.assistantName ? `${c.maison.assistantName}, the workshop assistant of ${c.maison.name}` : `the workshop assistant of ${c.maison.name}`), tools: [], messages: [{ role: "user", content: `Write the notes in ${material.language}.\n<material>\n${JSON.stringify(material)}\n</material>` }] },
+    { system: SUMMARY_SYSTEM(`the Maestro di bottega (Workshop Master) of ${c.maison.name}`), tools: [], messages: [{ role: "user", content: `Write the notes in ${material.language}.\n<material>\n${JSON.stringify(material)}\n</material>` }] },
     (d) => (text += d),
   );
   if (msg.stop_reason === "refusal" || !text.trim()) throw new ApiError(503, "CONCIERGE_UNAVAILABLE");

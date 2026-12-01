@@ -117,7 +117,8 @@ Sì anche all'assistente di bottega **con la voce** (passo 3).
   prima del lancio, e limite di spesa giornaliero sulle chiamate all'LLM
 
 **Passo 3**
-- ✅ **Assistenti di bottega**: ogni Maison ha il suo, con un nome proprio (Gennaro per Sartoria Partenopea; la
+- ✅ **Assistenti di bottega** — per ora senza nome proprio, si chiamano **«Maestro di bottega»** ovunque (i nomi
+  restano salvati e si potranno riattivare): ogni Maison ha il suo (in origine con un nome proprio, es. Gennaro; la
   Maison lo sceglie nell'editor) e un ritratto animato (per la sartoria occhiali, gilet e metro al collo, che si
   srotola quando misura). Accoglie in bottega nella lingua del cliente, conosce solo ciò che la Maison ha
   pubblicato, mostra i pezzi della collezione e per la sartoria prepara la richiesta su misura. Il Concierge lo

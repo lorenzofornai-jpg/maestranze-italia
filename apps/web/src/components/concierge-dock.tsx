@@ -70,7 +70,7 @@ export function ConciergeDock() {
 
   if (maisonSlug || commissionId) {
     if (!bottega) return null;
-    const who = bottega.assistantName ?? t("bt.assistant");
+    const who = t("bt.master");
     const label = t("bt.dock", { name: who });
     return (
       <>
